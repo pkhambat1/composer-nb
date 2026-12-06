@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the ChatGPT directory package: plugin.json, mcp.json, skills and assets.
-# Leaves out the Claude-only files (.claude-plugin/, .mcp.json), which the
+# Leaves out the generated Claude files (.claude-plugin/, .mcp.json), which the
 # directory's validator does not read.
 set -eu
 cd "$(dirname "$0")/../plugin"

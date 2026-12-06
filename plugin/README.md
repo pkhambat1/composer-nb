@@ -1,6 +1,6 @@
 # composer-nb plugin
 
-The [composer-nb](https://composer-nb.vercel.app) connector and four skills, as a plugin for ChatGPT and other MCP hosts. Your assistant writes drums, notes and chords as a cell, checks it against the parser and hands it back, playing in the chat where the client draws it.
+The [composer-nb](https://composer-nb.vercel.app) connector and five skills, as one plugin for Claude, ChatGPT and other MCP hosts. Your assistant writes drums, notes and chords as a cell, checks it against the parser and hands it back, playing in the chat where the client draws it.
 
 | Skill         | For                                                                                          |
 | ------------- | -------------------------------------------------------------------------------------------- |
@@ -10,33 +10,56 @@ The [composer-nb](https://composer-nb.vercel.app) connector and four skills, as 
 | `practice`    | A routine on a groove, riff or chart, written out as cells: a tempo ladder, or a play-along. |
 | `theory`      | A theory idea as small cells you can hear, one idea a cell.                                  |
 
-The portable `plugin.json` and `mcp.json` package points at
-`https://composer-nb.vercel.app/mcp` with required OAuth authentication. All hosted music
-and notebook tools require linking a Composer.nb account.
-The `.claude-plugin/plugin.json` and `.mcp.json` files retain Claude compatibility.
+The plugin connects to `https://composer-nb.vercel.app/mcp`, which needs a Composer.nb
+account: you sign in once, over OAuth, and approve access. The website and the plugin save
+to the same notebooks. Manage or revoke access through **Connected apps** in the website's
+account menu. See the [privacy policy](https://composer-nb.vercel.app/privacy).
 
-After the account backend is deployed:
+## Install in Claude
 
-1. In ChatGPT, add a custom MCP server using the URL above. Select OAuth
-   authentication, with dynamic client registration and public-client
-   authentication (`none`) where the client offers that setting.
-2. Sign in on Composer.nb and approve access, then ask “Open my composer-nb notebooks.”
-3. Pick a notebook, select a cell, and ask for an edit in the host's chat. The
-   website and plugin save to the same notebook. A request to make music adds a
-   saved cell to the selected/named notebook, or creates a descriptively named
-   notebook when none is selected. The assistant announces where it will write
-   and confirms the notebook and cell saved. Edits are explicit and autosaved.
-4. Manage or revoke access through **Connected apps** in the website account menu.
+In Claude Code:
 
-Other MCP hosts can connect to the same endpoint using standard OAuth discovery,
-DCR and PKCE. Hosts supporting MCP Apps render the notebook; tool-only clients can
-still list, read, create and edit notebooks.
+```
+/plugin install composer-nb --marketplace pkhambat1/composer-nb
+```
 
-For directory distribution, submit the deployed HTTPS server and package through
-the host's publishing process. Supply actual privacy/support information and a
-review account; this repository does not invent or publish those on your behalf.
-Deployment variables, migrations and testing instructions are in
-[the MCP README](../mcp/README.md). Local implementation does not mean the hosted
-endpoint or directory listing has been updated.
+In claude.ai, go to Customize > Plugins > Add > Add marketplace, enter
+`pkhambat1/composer-nb`, add the plugin, then connect it from its Connectors tab.
 
-Install steps are in [Assistants](https://pkhambat.mintlify.site/assistants). Raise `version` in `.claude-plugin/plugin.json` when the skills change, so installed copies update.
+## Install in ChatGPT
+
+Add a custom MCP server with the URL above. Select OAuth authentication, with dynamic
+client registration and public-client authentication (`none`) where the client offers
+that setting.
+
+## Use it
+
+1. Sign in on Composer.nb and approve access, then ask “Open my composer-nb notebooks.”
+2. Pick a notebook, select a cell, and ask for an edit in the chat. A request to make
+   music adds a saved cell to the selected or named notebook, or creates a descriptively
+   named notebook when none is selected. The assistant says where it will write and
+   confirms the notebook and cell saved. Edits are explicit and autosaved.
+
+Other MCP hosts can connect to the same endpoint using standard OAuth discovery, DCR and
+PKCE. Hosts supporting MCP Apps render the notebook; tool-only clients can still list,
+read, create and edit notebooks.
+
+## One source for every host
+
+`plugin.json` and `mcp.json` are the source: the name, version, description, listing and
+connector URL are written there once. The skills and assets are shared as they are.
+Claude reads its own two files, `.claude-plugin/plugin.json` and `.mcp.json`, which are
+generated. After editing the source, run:
+
+```
+npm run plugin:sync
+```
+
+Don't edit the generated files by hand; `npm test` fails when they are out of sync.
+Raise `version` in `plugin.json` when the skills change, so installed copies update.
+
+Directory submissions are covered in
+[ChatGPT directory submission](../docs/chatgpt-app-submission.md) and
+[Claude directory submission](../docs/claude-directory-submission.md). Deployment
+variables, migrations and testing instructions are in [the MCP README](../mcp/README.md).
+A change to the server reaches assistants only once the hosted endpoint is deployed.

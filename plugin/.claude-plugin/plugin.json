@@ -1,7 +1,8 @@
 {
   "name": "composer-nb",
-  "version": "1.1.1",
-  "description": "Drums, notes and chords written as composer-nb cells that Claude checks against the parser and hands back to play: grooves, practice routines and theory you can hear.",
+  "displayName": "Composer.nb",
+  "version": "1.1.2",
+  "description": "Write, play and edit music in your own Composer.nb notebooks: grooves, chords, melodies, practice routines and theory you can hear.",
   "author": {
     "name": "Pezanne Khambatta",
     "url": "https://github.com/pkhambat1"
@@ -9,5 +10,6 @@
   "homepage": "https://composer-nb.vercel.app",
   "repository": "https://github.com/pkhambat1/composer-nb",
   "license": "MIT",
-  "keywords": ["music", "drums", "notation", "chords", "practice"]
+  "keywords": ["music", "drums", "notation", "chords", "practice"],
+  "privacyPolicyUrl": "https://composer-nb.vercel.app/privacy"
 }
