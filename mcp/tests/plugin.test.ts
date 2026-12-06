@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
 import { parse } from "../src/cell.ts"
+import { claudeFiles } from "../../scripts/plugin-sync.ts"
 
 const root = fileURLToPath(new URL("../../", import.meta.url))
 const json = (path: string): unknown => JSON.parse(readFileSync(root + path, "utf8"))
@@ -80,7 +81,16 @@ it("the portable plugin provides starter prompts within the directory limits", (
     .parse(json("plugin/plugin.json"))
   const prompts = manifest.extensions["com.openai"].interface.defaultPrompt
   expect(new Set(prompts).size).toBe(prompts.length)
-  expect(
-    z.object({ version: z.string() }).parse(json("plugin/.claude-plugin/plugin.json")).version,
-  ).toBe(manifest.version)
+})
+
+// plugin.json and mcp.json are the one source for every host. Claude's files are written
+// from them by `npm run plugin:sync`; a hand edit or a forgotten sync fails here.
+it("Claude's manifest and connector are in sync with the shared source", () => {
+  for (const [path, value] of Object.entries(claudeFiles())) {
+    expect(json("plugin/" + path), `plugin/${path}: run npm run plugin:sync`).toEqual(value)
+  }
+  const claude = z
+    .object({ privacyPolicyUrl: z.string().url(), version: z.string() })
+    .parse(json("plugin/.claude-plugin/plugin.json"))
+  expect(claude.privacyPolicyUrl).toBe("https://composer-nb.vercel.app/privacy")
 })
