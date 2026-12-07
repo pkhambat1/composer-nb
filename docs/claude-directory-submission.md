@@ -8,7 +8,7 @@ Checked against the portal itself, **claude.ai/directory/manage**, and Anthropic
 - [Connector review criteria](https://claude.com/docs/connectors/building/review-criteria)
 - [Connector authentication](https://claude.com/docs/connectors/building/authentication)
 
-**Both were submitted on 2026-12-06.** The connector is "In review" and the plugin is "Scanning", both listed under Submissions on claude.ai/directory/manage.
+**Both were submitted on 2026-12-06 and are in review**, listed under Submissions on claude.ai/directory/manage. The plugin's first version was refused for its images and resubmitted the same day (below).
 
 There are two submissions, both under **Submit new**, from the same account:
 
@@ -114,7 +114,7 @@ Anthropic's docs ask for 3–5 screenshots of an MCP App's response. With the se
 ## After submitting
 
 - **Connector:** "In review: a reviewer is checking your listing."
-- **Plugin:** "Scanning: waiting for the security scan to start." The scan reads the newest commit on `main` when it runs, so what is merged before then is what gets scanned. An Anthropic reviewer may then have to approve it before it can be published.
+- **Plugin:** v1.2.2 at `71e5ff5` was refused by the automated policy check for its two icon PNGs. PR 155 took every image out of `plugin/`, and **Submit latest version** on the plugin's page scanned `9bc093e`: "Scan passed", then **Request publishing**, which an Anthropic reviewer acts on. Status: "Publish requested. Your request is waiting for an Anthropic reviewer." A scan reads the newest commit on `main` when it runs; the page's **Submit latest version** starts one at once, otherwise new commits are picked up about every 6 hours.
 - **Auto-publish passing versions** was left on, the default. Once the first version is published, a later version that passes its checks goes live without a click. It can be turned off on the plugin's page.
 
 Review can take a few weeks. The directory checks the tracked branch about every six hours and scans each new commit to `plugin/`; a version reaches users when `version` in `plugin/plugin.json` is raised. Questions go to mcp-review@anthropic.com (connectors) and directory@anthropic.com (plugins).
