@@ -206,6 +206,14 @@ report "App unavailable" or time out before the notebook loads, and a retry open
 | `library`           | Search the groove library                                 |
 | `reference`         | Read the current language reference                       |
 
+The assistant's three write tools (`create_notebook`, `add_music_cell`,
+`update_music_cell`) check a cell before saving it. A cell with errors is refused with
+the errors. So is a cell of more than 10 lines, blank lines aside, where a line over 100
+characters counts as the lines it wraps to: the refusal says how long it is. An edit may
+not grow a cell past 10 lines, but a cell that was already longer can be edited freely.
+`save_notebook`, the editor's own autosave, takes cells of any length, so what the user
+writes is never limited.
+
 Declarations require explicit types: `pattern groove = { kick: x- }` repeats;
 `block accent = { crash: 1 }` plays once. A play duration follows its music:
 `play groove for 2 bars`. Untyped declarations and prefix play durations are rejected.

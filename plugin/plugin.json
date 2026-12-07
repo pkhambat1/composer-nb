@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "composer-nb",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Write, play and edit music in your own Composer.nb notebooks: grooves, chords, melodies, practice routines and theory you can hear.",
   "author": {
     "name": "Pezanne Khambatta",
@@ -92,7 +92,7 @@
       },
       "publication": {
         "countries": [],
-        "release_notes": "Faster answers and shorter cells: every skill now writes and saves a cell in one step."
+        "release_notes": "Faster answers and shorter cells: every skill now writes and saves a cell in one step, and a cell is at most 10 lines."
       }
     }
   }

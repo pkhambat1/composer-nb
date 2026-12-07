@@ -26,6 +26,30 @@ export function parse(
   return { parsed: parseCell(source || "", state), earlier }
 }
 
+/** A cell an assistant writes is at most this many lines, blank lines aside, as an editor
+    this many characters wide shows them: a longer line counts as the lines it wraps to. */
+export const MAX_LINES = 10
+export const MAX_LINE_CHARS = 100
+
+export const shownLines = (source: string) =>
+  source
+    .split("\n")
+    .filter((line) => line.trim())
+    .reduce((sum, line) => sum + Math.ceil(line.length / MAX_LINE_CHARS), 0)
+
+/** Why a cell an assistant wrote is too long to save, or nothing when it fits. A cell that
+    was already over the limit, as `was`, is the user's own and can be edited freely. */
+export function tooLong(source: string, was?: string): string | null {
+  const lines = shownLines(source)
+  if (lines <= MAX_LINES || (was !== undefined && shownLines(was) > MAX_LINES)) return null
+  return (
+    `This cell is ${lines} lines and a cell holds at most ${MAX_LINES} ` +
+    `(a line over ${MAX_LINE_CHARS} characters counts as the lines it wraps to). ` +
+    "Write less music or name what repeats, and save it again as one cell: " +
+    "don't split it across cells."
+  )
+}
+
 const MAX_BARS_SHOWN = 16
 const LEGEND =
   "x hit · ^ accent · ~ ghost · d double · - nothing. On an instrument's row: the note where it starts, - while it sounds, . silence"

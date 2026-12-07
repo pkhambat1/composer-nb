@@ -4,7 +4,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
 import { initialState, parseCell, type Parsed } from "composer-nb/language"
 import { z } from "zod"
 import { NOTEBOOK_UI } from "./app.ts"
-import { describe } from "./cell.ts"
+import { describe, tooLong } from "./cell.ts"
 import { NotebookAuthorizationError, type NotebookWorkspace } from "./notebook-workspace.ts"
 import {
   CONFLICT_META,
@@ -85,14 +85,18 @@ function parsedCells(cells: DocumentCell[]): Map<string, Parsed> {
 }
 
 // Checks the one cell the assistant wrote, where it sits in `next`. Returns what parse
-// would say of it, and names the cells below that it broke. Throws when it has errors,
-// so nothing is saved. The other cells' own mistakes (a draft the user left) don't stop it.
+// would say of it, and names the cells below that it broke. Throws when it has errors or
+// is too long, so nothing is saved. The other cells' own mistakes (a draft the user left)
+// don't stop it.
 function checked(before: DocumentCell[], next: DocumentCell[], cellId: string): string {
   const parsed = parsedCells(next)
   const cell = next.find((c) => c.id === cellId)
   const own = parsed.get(cellId)
   if (!cell || !own) throw new Error("Unknown music cell")
   const report = describe(own, null, cell.source)
+  const long = tooLong(cell.source, before.find((c) => c.id === cellId)?.source)
+  // Both reasons in one refusal, so one more save can answer both
+  if (long) throw new Error(`Not saved. ${long}${own.errors.length ? `\n${report}` : ""}`)
   if (own.errors.length) throw new Error(`Not saved. ${report}`)
   const was = parsedCells(before)
   const broke = next.flatMap((c, i) => {
@@ -233,7 +237,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Create notebook",
       description:
-        "Create a saved notebook in the signed-in account with one music cell, and show it. The source is checked first: with errors nothing is created and the errors come back; without, the result is what parse would say of it. Say the title you are creating before calling.",
+        "Create a saved notebook in the signed-in account with one music cell, and show it. The source is checked first: with errors, or over 10 lines, nothing is created and the reason comes back; otherwise the result is what parse would say of it. Say the title you are creating before calling.",
       inputSchema: { title: z.string().trim().min(1).max(200), source },
       outputSchema: notebookChangeSchema.shape,
       annotations: add,
@@ -271,7 +275,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Add music cell",
       description:
-        "Append a music cell to a saved notebook and show it. The source is checked where it lands, after the cells above it: with errors nothing is saved and the errors come back; without, the result is what parse would say of it (settings, names, a grid of every hit, the chords). No parse or get_notebook call is needed first. Say the notebook you are adding to before calling.",
+        "Append a music cell to a saved notebook and show it. The source is checked where it lands, after the cells above it: with errors, or over 10 lines, nothing is saved and the reason comes back; otherwise the result is what parse would say of it (settings, names, a grid of every hit, the chords). No parse or get_notebook call is needed first. Say the notebook you are adding to before calling.",
       inputSchema: { notebookId, source },
       outputSchema: notebookChangeSchema.shape,
       annotations: add,
@@ -305,7 +309,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Update music cell",
       description:
-        "Replace one music cell's source in a saved notebook and show it. Only when the user asks to change that cell; otherwise append. Pass the revision you read the cell at, from get_notebook or the notebook context. The source is checked where it sits: with errors nothing is saved; without, the result is what parse would say of it, and names any cell below that the change broke. Say the notebook and cell before calling.",
+        "Replace one music cell's source in a saved notebook and show it. Only when the user asks to change that cell; otherwise append. Pass the revision you read the cell at, from get_notebook or the notebook context. The source is checked where it sits: with errors, or grown past 10 lines, nothing is saved; otherwise the result is what parse would say of it, and names any cell below that the change broke. Say the notebook and cell before calling.",
       inputSchema: {
         notebookId,
         cellId: z.string(),
