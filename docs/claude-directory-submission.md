@@ -31,13 +31,15 @@ The form has six steps: Source, Content, Listing, Data handling, Compliance, Rev
 | MCP URL is HTTPS; no `npx`/`uvx`, no secrets, no hooks | Pass |
 | No file in the folder that Claude Code could load as settings, a command or an agent | Pass. ChatGPT's `mcp.json` names OAuth settings, so the portal blocked it inside `plugin/`; it is in `plugin-chatgpt/` |
 | Icon at `.claude-plugin/icon.png` | Pass: a copy of `assets/icon.png`, written by `plugin:sync` |
+| No bundled image or font named in backticks or a code block in the README or a skill | Pass, and tested. The directory reads such a name as code that could run the file and marks the plugin "will be refused" |
 | Listing links, read from the manifest: `privacyPolicyUrl`, `supportUrl`, `documentationUrl`, `termsOfServiceUrl` | Pass. Claude Code ignores these fields, and the portal says so as a warning |
 | Size: ≤ 512 files in the plugin folder, non-image files < 256 KiB, no symlinks or `.DS_Store` | Pass |
 | `claude plugin validate ./plugin` | Pass, nothing to report |
 | Data handling answers (below) | Entered; check them on the review step |
-| Contact email and four acknowledgements | **You** |
+| Portal validation of `main` | Passed on 2026-12-06 (`ad08ce6`), with four warnings for the listing links above |
+| Four acknowledgements | **You**. The contact email is prefilled from the account |
 
-The listing (name, description, author, keywords, README, links) is read from the manifest and the README. There is nothing to type on that step.
+The listing (name, description, author, keywords, README, links) is read from the manifest and the README. There is nothing to type on that step. **Auto-publish passing versions** on the Source step is on by default: once the first version is published, a later version that passes its checks goes live without a click. Once validation has passed, **Save and exit** keeps the draft under Submissions.
 
 **Data handling answers**
 
@@ -110,7 +112,7 @@ Anthropic's docs ask for 3–5 screenshots of an MCP App's response. The form sh
 1. **Connector, Source step:** press **Connect and authorize** and sign in. Then read the Content step for anything flagged.
 2. **Connector, Compliance step:** tick the seven acknowledgements. On Test & launch, tick the self-tested box if you have run the tools.
 3. **Connector:** Review and submit → **Submit for review**.
-4. **Plugin, Compliance step:** enter the contact email and tick the four acknowledgements.
+4. **Plugin, Compliance step:** tick the four acknowledgements.
 5. **Plugin:** Review and submit → **Submit for review**.
 
 Accepting Anthropic's directory terms is your decision. Review can take a few weeks. The directory checks the tracked branch about every six hours and scans each new commit to `plugin/`; a version reaches users when `version` in `plugin/plugin.json` is raised. Questions go to mcp-review@anthropic.com (connectors) and directory@anthropic.com (plugins).
