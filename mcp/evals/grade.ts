@@ -4,6 +4,7 @@
 import { isDeepStrictEqual } from "node:util"
 import { initialState, parseCell, type Output } from "composer-nb/language"
 import { highlightMusic } from "composer-nb/highlight"
+import { shownLines } from "../src/cell.ts"
 import type { DocumentCell, NotebookDocument } from "../src/notebook-document.ts"
 import { STATES } from "./states.ts"
 import {
@@ -78,14 +79,6 @@ export type Music = {
   notes: NoteHit[]
   hits: DrumHit[]
 }
-
-/** The lines a cell takes in an editor MAX_LINE_CHARS wide: blank lines aside, and a longer
-    line counted as the lines it wraps to */
-export const shownLines = (source: string) =>
-  source
-    .split("\n")
-    .filter((line) => line.trim())
-    .reduce((sum, line) => sum + Math.ceil(line.length / MAX_LINE_CHARS), 0)
 
 /** One cell of a notebook in order; `written` marks those the run added or changed */
 export type ChainCell = { source: string; written: boolean }

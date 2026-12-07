@@ -47,10 +47,8 @@ export const GROUPS = [
 ] as const
 export type Group = (typeof GROUPS)[number]
 
-/** A written cell is tight at this many lines or fewer, blank lines aside, as an editor
-    this many characters wide shows them: a longer line counts as the lines it wraps to */
-export const MAX_LINES = 10
-export const MAX_LINE_CHARS = 100
+// A written cell is tight within the limit the server's save tools hold it to
+export { MAX_LINES, MAX_LINE_CHARS } from "../src/cell.ts"
 
 export type CaseBase = {
   id: string

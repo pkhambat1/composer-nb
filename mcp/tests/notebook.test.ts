@@ -147,6 +147,65 @@ describe("the assistant's writes", () => {
       await client.close()
     }
   })
+  it("saves no cell of more than ten lines, and says how long it is", async () => {
+    const lines = (n: number) =>
+      Array.from({ length: n }, (_, i) => `notes part${"ABCDEFGHIJKLMN"[i]} = 1 2 3 4`).join("\n")
+    const store = new NotebookStore(fixture)
+    const client = await connect(store)
+    const add = (source: string) =>
+      client.callTool({ name: "add_music_cell", arguments: { source } })
+    try {
+      const eleven = await add(lines(11))
+      expect(eleven.isError).toBe(true)
+      expect(textOf(eleven)).toContain("Not saved. This cell is 11 lines")
+      expect(textOf(eleven)).toContain("at most 10")
+      expect(store.read()).toEqual(fixture)
+      // A line too wide to show whole counts as the lines it wraps to
+      const wide = await add(`${lines(8)}\nplay(piano: notes ${"1 2 3 4|".repeat(30)}1)`)
+      expect(wide.isError).toBe(true)
+      expect(textOf(wide)).toContain("This cell is 11 lines")
+      // Too long and wrong: both reasons, in one refusal
+      const both = await add(`${lines(11)}\nplay(nothing)`)
+      expect(textOf(both)).toContain("This cell is 12 lines")
+      expect(textOf(both)).toContain("line 12")
+      expect(store.read()).toEqual(fixture)
+      // Ten lines fit, blank lines aside
+      const ten = await add(lines(10).replaceAll("\n", "\n\n"))
+      expect(ten.isError).toBeFalsy()
+      expect(store.read().cells).toHaveLength(4)
+    } finally {
+      await client.close()
+    }
+  })
+  it("stops an edit growing a cell past ten lines, but not an edit of a cell that was longer", async () => {
+    const lines = (n: number) =>
+      Array.from({ length: n }, (_, i) => `notes part${"ABCDEFGHIJKLMN"[i]} = 1 2 3 4`).join("\n")
+    const store = new NotebookStore({
+      ...fixture,
+      cells: [
+        { id: "short", type: "music", source: "set tempo 92" },
+        { id: "long", type: "music", source: lines(12) },
+      ],
+    })
+    const client = await connect(store)
+    const update = (cellId: string, source: string, expectedRevision: number) =>
+      client.callTool({
+        name: "update_music_cell",
+        arguments: { cellId, source, expectedRevision },
+      })
+    try {
+      const grown = await update("short", lines(11), 0)
+      expect(grown.isError).toBe(true)
+      expect(textOf(grown)).toContain("This cell is 11 lines")
+      expect(store.read().revision).toBe(0)
+      // The user's own long cell stays theirs to change, longer or shorter
+      const edited = await update("long", lines(13), 0)
+      expect(edited.isError).toBeFalsy()
+      expect(store.read().cells[1].source).toBe(lines(13))
+    } finally {
+      await client.close()
+    }
+  })
   it("writes beside a draft the user left unfinished", async () => {
     const store = new NotebookStore({
       ...fixture,
