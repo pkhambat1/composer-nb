@@ -134,3 +134,16 @@ it("the folder Claude reads holds no other host's connector file", () => {
   expect(existsSync(root + "plugin/mcp.json")).toBe(false)
   expect(existsSync(root + "plugin-chatgpt/mcp.json")).toBe(true)
 })
+
+// Claude's directory refuses a plugin whose text names a bundled image as code could: in
+// backticks or a code block. An image is shown with Markdown image syntax or not named.
+it("no text in the plugin names a bundled image in code", () => {
+  const texts = ["README.md", ...skills.map((skill) => `skills/${skill}/SKILL.md`)]
+  for (const path of texts) {
+    const code = readFileSync(`${root}plugin/${path}`, "utf8").match(/`[^`]*`/g) ?? []
+    expect(
+      code.filter((span) => /\.(png|jpe?g|gif|webp|svg|woff2?|ttf|otf)\b/i.test(span)),
+      path,
+    ).toEqual([])
+  }
+})
