@@ -1,14 +1,14 @@
 // The plugin has one source for every host: plugin/plugin.json and plugin-chatgpt/mcp.json.
-// The second is outside plugin/ because Claude's directory refuses a plugin folder that
-// holds another host's connector file with OAuth settings in it.
+// ChatGPT's own files (mcp.json and the logo) are in plugin-chatgpt/, outside the folder
+// Claude's directory reads: it refuses a connector file with OAuth settings, and a first
+// version with any image, since its automated review can't check images.
 // Claude reads its own files, which this script writes from that source:
 //   plugin/.claude-plugin/plugin.json   the manifest
-//   plugin/.claude-plugin/icon.png      the icon, where Claude's directory looks for it
 //   plugin/.mcp.json                    the connector
 // It also writes the card (mcp/src/card.ts) into the slot each skill has for it.
 // Run `npm run plugin:sync` after editing the source. Never edit the Claude files by
 // hand: mcp/tests/plugin.test.ts fails when they differ from what this writes.
-import { copyFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { CARD } from "../mcp/src/card.ts"
 
@@ -17,9 +17,6 @@ const chatgptDir = fileURLToPath(new URL("../plugin-chatgpt/", import.meta.url))
 
 /** Where the assistants' documentation is published. Only Claude's listing has a field for it. */
 const DOCUMENTATION = "https://pkhambat.mintlify.site/assistants"
-
-/** The icon every host shows, and the copy Claude's directory reads, as paths inside plugin/. */
-export const ICON = { source: "assets/icon.png", claude: ".claude-plugin/icon.png" }
 
 type Manifest = {
   name: string
@@ -103,8 +100,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(pluginDir + path, await format(JSON.stringify(value), { parser: "json" }))
     console.log("plugin/" + path)
   }
-  copyFileSync(pluginDir + ICON.source, pluginDir + ICON.claude)
-  console.log("plugin/" + ICON.claude)
   for (const [path, text] of Object.entries(skillFiles())) {
     writeFileSync(pluginDir + path, text)
     console.log("plugin/" + path)

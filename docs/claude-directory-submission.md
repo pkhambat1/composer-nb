@@ -17,7 +17,7 @@ There are two submissions, both under **Submit new**, from the same account:
 
 Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on `main`, so what is merged is what gets validated and reviewed. A form's draft is kept only in its browser tab until that tab closes. **Save and exit** on the plugin form keeps a draft under Submissions, but only its source: the Data handling answers have to be entered again.
 
-The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin-chatgpt/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json`, `plugin/.claude-plugin/icon.png` and `plugin/.mcp.json` from them. It also copies the short language guide (`mcp/src/card.ts`) into every skill. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
+The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin-chatgpt/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json` from them. ChatGPT's own files, `mcp.json` and its logo, are kept in `plugin-chatgpt/`. It also copies the short language guide (`mcp/src/card.ts`) into every skill. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
 
 ## Plugin bundle
 
@@ -32,8 +32,7 @@ The form has six steps: Source, Content, Listing, Data handling, Compliance, Rev
 | `README.md` of at least 40 words, with the install line | Pass |
 | MCP URL is HTTPS; no `npx`/`uvx`, no secrets, no hooks | Pass |
 | No file in the folder that Claude Code could load as settings, a command or an agent | Pass. ChatGPT's `mcp.json` names OAuth settings, so the portal blocked it inside `plugin/`; it is in `plugin-chatgpt/` |
-| Icon at `.claude-plugin/icon.png` | Pass: a copy of `assets/icon.png`, written by `plugin:sync` |
-| No bundled image or font named in backticks or a code block in the README or a skill | Pass, and tested. The directory reads such a name as code that could run the file and marks the plugin "will be refused" |
+| No image or font in the plugin folder | Pass since PR 155. The automated policy check refused v1.2.2 for "Images or fonts that can't be checked": a first version may hold none, since there is no live version to compare them with. The plugin has no icon of its own on Claude; ChatGPT's logo is in `plugin-chatgpt/assets/` |
 | Listing links, read from the manifest: `privacyPolicyUrl`, `supportUrl`, `documentationUrl`, `termsOfServiceUrl` | Pass. Claude Code ignores these fields, and the portal says so as a warning |
 | Size: ≤ 512 files in the plugin folder, non-image files < 256 KiB, no symlinks or `.DS_Store` | Pass |
 | `claude plugin validate ./plugin` | Pass, nothing to report |

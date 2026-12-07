@@ -6,7 +6,7 @@ Checked against OpenAI's docs as read on **2026-11-15** (the pages carry no date
 - [Submit plugins](https://developers.openai.com/plugins/deploy/submission)
 - [App submission guidelines](https://developers.openai.com/apps-sdk/app-submission-guidelines)
 
-ChatGPT apps are now submitted as **plugins**: you upload a ZIP at platform.openai.com → Plugins. The ZIP holds `plugin.json`, `mcp.json`, the skills and the logo. `mcp.json` is kept in `plugin-chatgpt/`, outside the folder Claude reads, and the build puts it at the ZIP's root. Build it with:
+ChatGPT apps are now submitted as **plugins**: you upload a ZIP at platform.openai.com → Plugins. The ZIP holds `plugin.json`, `mcp.json`, the skills and the logo. `mcp.json` and the logo (`assets/icon.png`) are kept in `plugin-chatgpt/`, outside the folder Claude reads, and the build puts them at the ZIP's root. Build it with:
 
 ```bash
 npm run plugin:zip
@@ -25,7 +25,7 @@ This writes `dist/composer-nb-chatgpt-<version>.zip`, named for the version in `
 | `longDescription` ≤ 4000, no pricing, no comparisons | Pass |
 | `developerName`, `category`, `capabilities` set | Pass. `category` is `Creativity`. If the uploader rejects it, use a category from its list |
 | Up to 3 `defaultPrompt`s, ≤ 128 characters each | Pass (62, 66, 83) |
-| `logo`: square PNG ≥ 48 px, ≤ 5 MiB | Pass (`plugin/assets/icon.png`, 256×256, 134 KB) |
+| `logo`: square PNG ≥ 48 px, ≤ 5 MiB | Pass (`plugin-chatgpt/assets/icon.png`, 256×256, 134 KB) |
 | Website, support, privacy and terms URLs over HTTPS, publicly reachable | Pass, once this PR deploys (see URLs below) |
 | Privacy policy covers data categories, purposes, recipients, retention and user controls | Pass |
 | Accurate support contact | Pass (email on /support) |
