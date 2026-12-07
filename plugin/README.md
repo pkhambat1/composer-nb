@@ -48,10 +48,10 @@ read, create and edit notebooks.
 
 `plugin.json` here and `mcp.json` in `plugin-chatgpt/` are the source: the name, version,
 description, listing and connector URL are written there once. The skills and assets are
-shared as they are. Claude reads its own files, `.claude-plugin/plugin.json`,
-`.claude-plugin/icon.png` and `.mcp.json`, which are generated. `mcp.json` is kept outside
-this folder because Claude's directory refuses a plugin folder that holds another host's
-connector file. After editing the source, run:
+shared as they are. Claude reads its own files, `.claude-plugin/plugin.json`, the icon
+beside it and `.mcp.json`, which are generated. `mcp.json` is kept outside this folder
+because Claude's directory refuses a plugin folder that holds another host's connector
+file. After editing the source, run:
 
 ```
 npm run plugin:sync
