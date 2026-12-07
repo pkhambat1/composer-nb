@@ -15,7 +15,7 @@ export type TestServer = {
   stop(): Promise<void>
 }
 
-export async function startServer(): Promise<TestServer> {
+export async function startServer(options: { instructions?: string } = {}): Promise<TestServer> {
   const runs = new Map<string, MemoryWorkspace>()
   const http: Server = createHttpServer((req, res) => {
     const runId = req.url?.match(/^\/run\/([^/?]+)\/mcp(?:\?|$)/)?.[1]
@@ -24,7 +24,7 @@ export async function startServer(): Promise<TestServer> {
       res.writeHead(404).end("No such run")
       return
     }
-    handleMcp(req, res, { workspace }).catch((err: unknown) => {
+    handleMcp(req, res, { workspace, ...options }).catch((err: unknown) => {
       console.error(err)
       if (!res.headersSent) res.writeHead(500).end()
     })

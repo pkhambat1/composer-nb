@@ -6,7 +6,14 @@ import { initialState, parseCell, type Output } from "composer-nb/language"
 import { highlightMusic } from "composer-nb/highlight"
 import type { DocumentCell, NotebookDocument } from "../src/notebook-document.ts"
 import { STATES } from "./states.ts"
-import { MAX_FAILED_WRITES, type CaseBase, type Grade, type Run } from "./types.ts"
+import {
+  MAX_FAILED_WRITES,
+  MAX_LINE_CHARS,
+  MAX_LINES,
+  type CaseBase,
+  type Grade,
+  type Run,
+} from "./types.ts"
 
 export const NOTE_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -71,6 +78,14 @@ export type Music = {
   notes: NoteHit[]
   hits: DrumHit[]
 }
+
+/** The lines a cell takes in an editor MAX_LINE_CHARS wide: blank lines aside, and a longer
+    line counted as the lines it wraps to */
+export const shownLines = (source: string) =>
+  source
+    .split("\n")
+    .filter((line) => line.trim())
+    .reduce((sum, line) => sum + Math.ceil(line.length / MAX_LINE_CHARS), 0)
 
 /** One cell of a notebook in order; `written` marks those the run added or changed */
 export type ChainCell = { source: string; written: boolean }
@@ -565,6 +580,18 @@ export function grade(c: Case, run: Run): Grade {
     if (ratio !== null) scores.typed_ratio = ratio
   }
 
+  // tight: few cells, each a few lines as an editor shows them, a long line wrapped
+  if (musicWriting && !savedWhy) {
+    const written = acct.chain.filter((cell) => cell.written)
+    const longest = Math.max(0, ...written.map((cell) => shownLines(cell.source)))
+    const maxCells = c.maxCells ?? 1
+    scores.lines = longest
+    if (written.length > maxCells) fail("tight", `${written.length} cells written, not ${maxCells}`)
+    else if (longest > MAX_LINES)
+      fail("tight", `a cell of ${longest} lines at ${MAX_LINE_CHARS} characters, over ${MAX_LINES}`)
+    else scores.tight = 1
+  }
+
   // first_try and the counts
   const calls = run.calls
   const writes = calls.filter((x) => isWrite(x.name))
@@ -602,6 +629,7 @@ export function grade(c: Case, run: Run): Grade {
   if (!scores.saved) failed.push("not saved as expected")
   if (!scores.fits) failed.push("doesn't fit")
   if ("harmony" in scores && !scores.harmony) failed.push("harmony")
+  if ("tight" in scores && !scores.tight) failed.push("not tight")
   if (perf.failed_writes > MAX_FAILED_WRITES) failed.push(`${perf.failed_writes} refused writes`)
   if (perf.redundant_calls)
     failed.push(`redundant calls: ${redundant.map((x) => x.name).join(", ")}`)

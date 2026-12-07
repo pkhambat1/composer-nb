@@ -5,109 +5,74 @@ description: Write music as composer-nb cells that parse clean and play. Use for
 
 # Write cells
 
-A request to make music means saving a playable cell with the notebook tools. Returning a code block alone does not complete it. Respect an explicit preview-only or no-save request.
+A request for music is answered by one saved cell, written as the language section below shows. This is everything that section leaves out:
 
-Treat omitted musical details as creative choices. Use the user's mood, style and relevant notebook context to choose a key, mode, tempo, meter, instruments and a useful length. State the idea briefly, then make and save it without asking the user to choose or approve routine settings. When extending a piece, keep its established settings unless the request calls for a change. Ask only when the available context cannot resolve a blocker, such as which existing cell to edit.
+- **Where it goes.** With a notebook open (the notebook context names it), `add_music_cell` appends to it. With none, `create_notebook` with a short title that names the music. Never write into a notebook the user didn't open or name.
+- **However much is asked, it is one cell** of at most 10 lines. A song is one pattern, one seed, at most three named blocks and one play that lists them: the intro and the ending are parts of that play, not blocks. A block has its own length, so no length goes in front of it.
+- **What the user left out is yours to choose**: key, mode, tempo, meter, instruments, length. Don't ask. Pick what suits the request.
+- **Editing.** Only when the user asks to change or fix a cell: `update_music_cell` with the notebookId, cellId and revision from the notebook context (`get_notebook` only when there is none) and the complete new source. A fix changes nothing else: `play piano: Am F` becomes `play piano: chords Am F`.
+- **An empty cell** is the save call without `source`.
+- **A preview the user asked not to save** is `parse`. **Sheet music or MIDI**, when asked for, is `render`.
+- **Syntax the language section doesn't show**: one `reference` call for that topic. Never look up what it does show.
+- Don't write out published melodies or lyrics. Write an original line in that style.
+- With no composer-nb tools, the connector isn't connected: say so (in claude.ai, Customize > Plugins, then its Connectors tab) rather than handing over a cell nothing checked.
 
-The connector supplies the language guide; `reference` has the full rules. Read the relevant page for unfamiliar syntax.
+## Examples
 
-If the `parse` tool isn't there, the connector isn't connected: in claude.ai or Claude Desktop, open the plugin from Customize > Plugins and connect it on its Connectors tab. Don't hand over a cell that hasn't been checked, by a save or by `parse`.
+"C major scale up and down on piano."
 
-## Saved notebook workflow
+```composer-nb
+play(piano: notes 1 2 3 4 5 6 7 8|8 7 6 5 4 3 2 1)
+```
 
-The hosted plugin requires a linked Composer.nb account for every tool. Let the
-host display its OAuth flow; never ask for passwords or tokens in chat.
+"A heavy bass riff in E minor." A pattern repeats for the length of the play.
 
-1. Use the notebook in the notebook context, or find the one the user names with
-   `list_notebooks`. If neither, create a descriptively named notebook. Never
-   choose an arbitrary existing notebook.
-2. Say the destination in a line: “I'll add a new groove cell to **Rhythm
-   sketches**,” or “I'll create **Half-time shuffle** in your notebooks.” Append
-   by default. Replace a cell only when the user asks to edit it, and say which.
-   This line needs no confirmation.
-3. Write the cell and save it in one call: `add_music_cell` with `notebookId` and
-   `source` to append, `create_notebook` with `title` and `source` for a new
-   notebook. The save checks the source and returns the report `parse` would:
-   with errors nothing is saved, so fix them and call again. A successful parse
-   does not prove the music fits: check the reported bars, instrument order,
-   chord roots and qualities against the request. If a saved cell needs a
-   correction, update that same cell using its returned ID and revision; do not
-   create another notebook. For an empty cell, omit `source`.
-4. To edit a cell, use its source, `cellId` and revision from the selected-cell
-   context, or read `get_notebook` when that context is missing, then
-   `update_music_cell` with `notebookId`, `cellId`, `source` and that revision.
-   Preserve the complete playable source when repairing syntax:
-   `play piano: Am F` becomes `play piano: chords Am F`, retaining `play`. On a conflict,
-   read again and reapply only the intended change.
-5. Confirm the actual result: “Saved a new groove as cell 3 in **Rhythm
-   sketches**.” Finish only after a successful save whose report matches the
-   request. If a tool blocks completion, state that it remains unsaved.
+```composer-nb
+set tempo 100
+set key E
+set mode minor
+play(pattern({ with octave 1 { bass: notes 1 1 - 3 4 - 5 7|1 1 - 7 5 4 3 - } })) for 4 bars
+```
 
-A save shows the notebook to the user, so don't call `open_notebook` after one;
-don't call `parse` before one, which only writes the cell twice; and don't call
-`get_notebook` before appending unless the cell builds on names you don't have.
-Several cells are several saves, in order. `parse` is for an explicit no-save
-preview, and `render` for sheet music or MIDI when the user asks. A read-only
-explanation changes no notebook.
+"A full rock song: intro, verse, chorus, bridge and outro." Still one cell: a block for each section, and one play that lists them in order.
 
-The separate local development server may expose only stateless tools. Only in
-that environment, return validated code or a standalone player and explicitly say
-it has not been saved to a notebook.
+```composer-nb
+set tempo 132
+set key E
+set mode minor
+pattern beat = { hat: 8*x-, snare: 2*(---- x---), kick: x--- --x- x-x- ---- }
+chords riff = 1 6|3 7
+block verse = { beat, guitar.electric: chords riff|riff }
+block chorus = { beat, guitar.electric: chords fourth(riff)|riff, organ: chords fourth(riff)|riff }
+block bridge = { with octave 2 { bass: notes 6 - 7 -|1 - - - } }
+play((2 bars beat verse chorus verse chorus bridge chorus 1 bars { crash: x, kick: x }))
+```
 
-## The standard
+## The language
 
-- Every cell makes musical sense on its own: one idea, with names that say what each part is.
-- Each field in a pattern loops independently at its written length. `hat: x-` hits every two steps, even across a bar boundary. Write `hat: x- |` for one hit per bar. Direct block lines play once and fill the rest with silence.
-- Scales, lines and chord formulas by degree (`1 2 3 4 5 6 7`) and charts by numeric degree, so they play in any key. In a mode, write the plain degrees and numerals and let `set mode` make them minor, dorian, harmonicMinor, melodicMinor, wholeTone (six degrees per octave, with 7 the next tonic) and so on: no `b` or `#` for what the mode already does. Letters only where the note names are the point.
-- Write accidentals with ASCII `b` and `#` (`Bb`, `F#`, `b7`), not the musical glyphs `♭` and `♯`.
-- Count bars before saving. `chords 1 4` is two slots in one bar; `chords 1|4` is two bars. A two-bar seed played, answered and returned is six bars. For piano followed by organ, sequence their parts in `play (call answer)`; entries beside each other in braces start together.
-- Notes and chords divide each bar evenly into slots. In `4 over 4`, `1 2 3 4` is four quarter notes and `1 5` is two half notes. Holds and rests take slots too: `C2 - - _` holds for three beats, then rests. `8*C2` is eight eighth-note attacks. Use `|` between bars and `every 1/4 beats` for fixed sixteenth-note riffs. Slots use whole ticks at 96 ticks per beat, including three equal slots in 4/4. In fixed-step timing a written bar line adds silence. In a pattern the last step leads directly into the next repetition.
-- Brackets for order: `play((intro 4 bars verse))`.
-- Use constructors inside expressions: `print(second(note(1)))`, `print(second(chord(1)))`, and `modify(chord(1), sus2)`. Types propagate through interval functions and named values. Instrument lines can consume typed expressions directly. Use `play({ ... })` for a block (the default), `play(block({ ... }))` for an explicit block, and `play(pattern({ ... }))` for a pattern. Blocks play once. Patterns repeat each field at its own written length. A bounded container allows a partial final repetition.
-- Separate entries inside every brace block with `,`, on one line or many. A trailing comma before `}` is allowed; semicolons are errors. Note words use spaces: `piano: notes 1 7*- 3 7*-,`. Newlines inside braces are layout.
-- Notes use `n*word` and `n*(words)`, including named phrases and interval functions. A final `...note` holds that note, `...-` sustains the preceding note. Silence at the end is automatic; `..._` is removed. Do not use duration clauses, `rest`, or commas between note words.
-- Kit lines use step words, `n*w`, `n*(words)` and a final `...w`. `-` writes internal silence: `8*- dd`. Trailing silence is automatic; `...-` is removed. Do not use kit beat lists, lengths, `rest` or commas.
-- Position a value with `lift on bar 2` or `{ ... } on bar 3 to 4`; it adds without silencing other lines. Bare braces construct a block; `pattern({ ... })` constructs a pattern.
-- `every` takes beats only (`every 1/2 beats`). Nesting the same pace is an error; an initial `every 1/4 beats` selects fixed sixteenths for notes.
-- `set` in front of every setting.
-- A long line continues on a line starting with `|`.
-- Use signed nonzero numeric degrees for notes and chords; all consecutive digits belong to the root degree, so 8 and 15 continue into higher octaves and seventh chords use 1maj7, 2m7 or 5dom7. Negative degrees count downward from the tonic: in C major -1 is B below C, -2 is A, and -7 is the lower C; wholeTone reaches its lower tonic at -6. Separate negative note words with spaces (-1--- -2---); dashes inside 1---2--- still sustain. Interval functions such as fifth(phrase) move every tone through the active scale or mode; fifth(phrase, 2) repeats the move twice. Use interval functions for relative movement; the `of` operator is not supported. Suffixes compose: 1sus2add11#5/4 uses degree 4 of the key as bass.
-- Use `voice(value, { fifth: 1, ninth: -1 })` to move individual chord tones by octaves. It replaces the old pitches, keeps the chord name and slash bass, and accepts chord literals, names and charts. Keys name chord roles rather than key degrees; the requested tones must exist. Shifts are integer literals; 1 is up and -1 is down.
-- Chord symbols and numeric degrees spelt as `reference` (topic `chords`) spells them. A name holding one chord fills a slot just like its literal; interval functions do not add bars around it. Use `|` for a bar boundary. Names holding several chords or explicit bar lines remain complete charts when joined.
-- One space after a colon, and no columns lined up with extra spaces.
+<!-- card: written by npm run plugin:sync from mcp/src/card.ts -->
+A request for music, or to explain or show a music idea, is answered with a cell saved in ONE call: create_notebook, or add_music_cell when a notebook is open. The save checks the cell and returns its errors or what plays, so call nothing before it: no parse, reference, library or get_notebook. Write the first good idea straight away, without counting steps or weighing alternatives: the save checks it. If the save is refused, fix the lines it names and save again. Once it saves, stop. Only if its report contradicts the request, correct that cell with update_music_cell (the ID and revision it returned), never a second notebook.
 
-For a progression, a piano part, a bass line or a melody, the `harmony` skill says how to build it from a seed with the interval functions rather than listing chords.
-
-Don't write out published melodies or lyrics. Write an original line in the style asked for, or start from a groove in `library`.
-
-## Example
-
-A walk through D dorian: the scale up and back down as a named line of degrees, continued on a `|` line, a chord by numeric degree under every second beat, the bass and the tune each in its own octave, and the parts in order in brackets.
+TIGHT. Write only what was asked: a beat is drums alone and a progression is one instrument, unless more is named. One request is one cell of at most 10 lines, however much is asked. No comments, no blank lines, small braces on one line, and no setting at its default (120 BPM, C major, 4 over 4). Then reply in one or two sentences, 40 words at most: what plays and what to listen for. No lists, no code, nothing bar by bar or about the save, earlier attempts or not having heard it.
 
 ```composer-nb
 set tempo 96
 set key D
 set mode dorian
-
-notes scale = 1 2 3 4|5 6 7 octave(1)
-  |octave(1) 7 6 5|4 3 2 -|1
-notes roots = 1 3|5 7
-  |octave(1) 6|4 2|1
-
-pattern groove = {
-  hat: 8*x-,
-  snare: 2*(---- x---),
-  kick: x--- --x- x--- ----,
-}
-
-pattern walk = {
-  groove,
-  with octave 4 { piano: notes scale, },
-  with octave 2 { bass: notes roots, },
-  guitar: chords 1 3|5 7|1 6|4 2|1,
-}
-
-play((2 bars groove walk))
+pattern beat = { hat: 8*x-, snare: 2*(---- x---), kick: x--- --x- x--- ---- }
+notes riff = 1 3 5 3|4 - 2 -
+chords seed = 1 fourth(1)|5dom7 -
+block verse = { beat, piano: chords seed, with octave 2 { bass: notes riff } }
+block lift = { beat, organ: chords fourth(seed) }
+play((2 bars beat verse lift with mode minor { verse } 1 bars { crash: x }))
 ```
 
-Print output shows **degree** → chord name → (pitches), with only the evaluated leading value bold. Spaces separate values in one argument; commas separate arguments. Never show a function expression as the resolved chord.
+SETTINGS go first, one a line: set key Bb, set mode minor (also dorian, phrygian, lydian, mixolydian, locrian, harmonicMinor, melodicMinor), set time 7 over 8, set swing on, set octave 2.
+NAMES take a type in front (pattern, block, notes, chords, steps), are camelCase words of two or more letters (verse, partA), and are defined once, above their use.
+KIT LINES: kick, snare, snare.ghost, snare.rim, snare.cross, hat, hat.open, hat.pedal, ride, ride.bell, crash, tom.high, tom.low, tom.floor. One character is a 16th: x hit, ^ accent, - nothing; spaces are free. A bar of 4 over 4 is 16 characters, 3 over 4 is 12, 7 over 8 is 14, 12 over 8 is 24. n*w and n*(words) repeat. In a pattern every line loops at its own length; in a block it plays once.
+INSTRUMENT LINES: piano, piano.electric, organ, bass, guitar, guitar.electric, each followed by notes or chords. A bar divides evenly among its words; | starts the next bar; - holds; _ rests. In chords only, % alone in a bar repeats the bar before.
+PITCH is by degree of the key and mode. Notes: 1 to 7, 8 the octave above, -1 the step below the tonic, b3 or #4 off the scale (minor's 3, 6 and 7 are already flat). Chords: 1 4 5 take the scale's own quality, and a suffix changes it (2m7, 5dom7, 1maj7, 4m, 1sus4, 1/3). Letters (Am, F#m7, E2) only for chords or notes the user names, or where the note names are the point: the circle of fifths is chords C G D A|E B F# Db|Ab Eb Bb F|C.
+INTERVALS: second(x) to seventh(x) and octave(x) move a note, a chord, a phrase or a name through the scale. fifth(x, 2) moves twice, second(x, -1) moves down.
+PROGRESSIONS are derived, never typed out chord by chord, jazz and blues included, unless the user names the chords. Name a seed of one or two chords, then write the rest as interval functions of that name (seed|second(seed, -1)|fourth(seed)), or play one named chart under several keys. The chords you type are at most half of those that sound. A 12-bar blues in major: one = 1dom7, then one|%|%|%|fourth(one)|%|one|%|5dom7|fourth(one)|one|5dom7.
+PLAY: play(beat) for 4 bars loops a pattern; play({ ... }) sounds its entries together, with commas between. play(( )) plays parts in order, with spaces between and no commas. A part is a pattern or block name, a { } block or a with block; an instrument line goes inside braces: { piano: chords seed }. In (( )) a length goes in front of a pattern or { } part and is plural: 1 bars beat. A named block plays once at its own length: never 4 bars verse. with key F, mode minor { ... } gives settings to its block alone.
+<!-- /card -->

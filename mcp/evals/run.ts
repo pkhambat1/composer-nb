@@ -13,7 +13,7 @@ import type { Case } from "./grade.ts"
 import { HostError, runHost, type HostResult } from "./host.ts"
 import { appOnlyTools, startServer } from "./server.ts"
 import { STATES } from "./states.ts"
-import { METRICS, PERF_FIELDS, type Grade, type Run } from "./types.ts"
+import { GROUPS, METRICS, PERF_FIELDS, type Grade, type Run } from "./types.ts"
 import { MemoryWorkspace } from "./workspace.ts"
 
 const ROOT = resolve(fileURLToPath(import.meta.url), "../../..")
@@ -41,7 +41,7 @@ function parseArgs(argv: string[]) {
     const arg = argv[i]
     if (!arg.startsWith("--")) throw new Error(`Unexpected argument ${arg}`)
     const name = arg.slice(2)
-    if (name === "dry-run") flags.add(name)
+    if (name === "dry-run" || name === "no-instructions") flags.add(name)
     else {
       const value = argv[++i]
       if (value === undefined) throw new Error(`--${name} needs a value`)
@@ -50,7 +50,7 @@ function parseArgs(argv: string[]) {
   }
   const known = new Set(["flow", "variant", "model", "reps", "timeout-s", "concurrency", "case"])
   for (const key of [...values.keys(), ...flags])
-    if (!known.has(key) && key !== "host-cmd" && key !== "dry-run")
+    if (!known.has(key) && !["host-cmd", "dry-run", "no-instructions"].includes(key))
       throw new Error(`Unknown option --${key}`)
   const positive = (name: string, fallback: number) => {
     const n = Number(values.get(name) ?? fallback)
@@ -78,6 +78,7 @@ function parseArgs(argv: string[]) {
     caseFilter: values.get("case"),
     command: command as string[] | undefined,
     dryRun: flags.has("dry-run"),
+    noInstructions: flags.has("no-instructions"),
   }
 }
 
@@ -147,7 +148,7 @@ function summarize(rows: Row[], errors: ErrorRow[], variant: string): string {
   const columns = [...METRICS.map((m) => m.label), ...PERF_FIELDS.map((f) => f.label)]
   lines.push(`| group | runs | ${columns.join(" | ")} |`)
   lines.push(`|${"---|".repeat(columns.length + 2)}`)
-  for (const group of ["harmony", "literal", "drums", "workflow"]) {
+  for (const group of GROUPS) {
     const part = rows.filter((r) => r.tags[0] === group)
     const cells = [
       ...METRICS.map((m) => fmt(overCases(part, (r) => r.grade[m.id]).mean)),
@@ -220,6 +221,7 @@ export async function main(argv: string[], deps: Deps = {}): Promise<number> {
     model: opts.model,
     command: opts.command ?? ["claude"],
     sourceHash: await sourceHash(),
+    ...(opts.noInstructions ? { instructions: "none" } : {}),
   }
   if (existsSync(manifestPath)) {
     const previous = JSON.parse(await readFile(manifestPath, "utf8"))
@@ -245,7 +247,7 @@ export async function main(argv: string[], deps: Deps = {}): Promise<number> {
     recursive: true,
     filter: (src) => !["mcp.json", ".mcp.json"].includes(basename(src)),
   })
-  const server = await startServer()
+  const server = await startServer(opts.noInstructions ? { instructions: "" } : {})
   const hiddenTools = await appOnlyTools()
   let stopped = false
 
@@ -315,6 +317,8 @@ export async function main(argv: string[], deps: Deps = {}): Promise<number> {
         grade: graded.scores,
         explanation: graded.explanation,
         ...graded.perf,
+        output_tokens: host.usage.output_tokens,
+        reply_chars: host.reply.length,
         latency_s: Number(latency.toFixed(2)),
         cost_usd: host.costUsd,
         usage: host.usage,

@@ -1,6 +1,8 @@
 # Plugin eval
 
-Measures whether an assistant, given the composer-nb plugin's skills and the MCP server's tools, writes music into the user's notebooks the way the language wants it: saved, valid, fitting the request, derived rather than typed out. The cases and the metrics are in [CASES.md](CASES.md).
+Measures whether an assistant, given the composer-nb plugin's skills and the MCP server's tools, writes music into the user's notebooks the way the language wants it: saved, valid, fitting the request, derived rather than typed out, and tight: one cell of at most 10 lines, saved on the first call, with a short reply. The cases, grouped by skill, and the metrics are in [CASES.md](CASES.md).
+
+Speed is read from three numbers a run: `tool calls` (each is a round trip; one is ideal), `output tokens` (what the model writes, replies and thinking included, which is most of the wait) and `latency`.
 
 ## How a run works
 
@@ -17,7 +19,7 @@ npm run eval -- --case 'h*' --concurrency 4
 npm run eval -- --dry-run
 ```
 
-This spends the Claude Code account's usage: every run is a real model session. Use `--dry-run` to see what would run. Options: `--flow`, `--variant` (`baseline` or `v<N>`), `--model`, `--reps`, `--timeout-s`, `--concurrency`, `--case`.
+This spends the Claude Code account's usage: every run is a real model session. Use `--dry-run` to see what would run. Options: `--flow`, `--variant` (`baseline` or `v<N>`), `--model`, `--reps`, `--timeout-s`, `--concurrency`, `--case`. `--no-instructions` plays a host that drops the server's instructions, so the skills have to carry the language on their own.
 
 ## Results
 

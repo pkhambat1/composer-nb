@@ -55,8 +55,17 @@ generated. After editing the source, run:
 npm run plugin:sync
 ```
 
+Every skill ends with the same short language guide, the card. Its source is
+`mcp/src/card.ts`, which also starts the server's instructions, and the same command copies
+it into each `SKILL.md` between the `card` markers. Edit the card there, never in a skill.
+It stays under 4,096 characters, because hosts cut server instructions off about there.
+
 Don't edit the generated files by hand; `npm test` fails when they are out of sync.
 Raise `version` in `plugin.json` when the skills change, so installed copies update.
+
+The skills are measured, not just written: `mcp/evals` runs an assistant on real requests
+and grades the cell it saves, how many calls it took and how long. See
+[its README](../mcp/evals/README.md) before changing a skill or the card.
 
 Directory submissions are covered in
 [ChatGPT directory submission](../docs/chatgpt-app-submission.md) and

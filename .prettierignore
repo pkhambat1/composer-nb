@@ -7,3 +7,5 @@ package-lock.json
 mcp/src/reference.ts
 # the docs site's pages and components, which Mintlify reads as written
 docs
+# the skills' card is written by scripts/plugin-sync.ts; Prettier would escape its * and _
+plugin/skills

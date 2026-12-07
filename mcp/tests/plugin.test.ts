@@ -6,7 +6,9 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
 import { parse } from "../src/cell.ts"
-import { claudeFiles } from "../../scripts/plugin-sync.ts"
+import { claudeFiles, skillFiles } from "../../scripts/plugin-sync.ts"
+import { MAX_LINE_CHARS, MAX_LINES } from "../evals/types.ts"
+import { CARD } from "../src/card.ts"
 
 const root = fileURLToPath(new URL("../../", import.meta.url))
 const json = (path: string): unknown => JSON.parse(readFileSync(root + path, "utf8"))
@@ -26,6 +28,34 @@ describe("plugin skills", () => {
       })
     })
   }
+
+  // A skill's examples are what the assistant copies, so they are held to the same
+  // limit as the cells it writes
+  it("every example is tight", () => {
+    for (const skill of skills) {
+      const text = readFileSync(`${root}plugin/skills/${skill}/SKILL.md`, "utf8")
+      for (const [, source] of text.matchAll(/^```composer-nb\n([\s\S]*?)\n```/gm)) {
+        const lines = source.split("\n")
+        expect(lines.length, `${skill}:\n${source}`).toBeLessThanOrEqual(MAX_LINES)
+        expect(Math.max(...lines.map((line) => line.length)), source).toBeLessThanOrEqual(
+          MAX_LINE_CHARS,
+        )
+        expect(
+          lines.every((line) => line.trim() && !line.includes("//")),
+          source,
+        ).toBe(true)
+      }
+    }
+  })
+
+  it("every skill carries the card, so one skill is enough to write and save a cell", () => {
+    for (const [path, text] of Object.entries(skillFiles()))
+      expect(
+        readFileSync(`${root}plugin/${path}`, "utf8"),
+        `${path}: run npm run plugin:sync`,
+      ).toBe(text)
+    expect(CARD.length).toBeLessThan(4096)
+  })
 
   it("each skill's name is its folder", () => {
     for (const skill of skills) {
