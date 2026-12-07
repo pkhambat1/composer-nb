@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
 import { parse } from "../src/cell.ts"
-import { claudeFiles, ICON, skillFiles } from "../../scripts/plugin-sync.ts"
+import { claudeFiles, skillFiles } from "../../scripts/plugin-sync.ts"
 import { MAX_LINE_CHARS, MAX_LINES } from "../evals/types.ts"
 import { CARD } from "../src/card.ts"
 
@@ -116,12 +116,10 @@ it("the portable plugin provides starter prompts within the directory limits", (
 // plugin/plugin.json and plugin-chatgpt/mcp.json are the one source for every host. Claude's
 // files are written from them by `npm run plugin:sync`; a hand edit or a forgotten sync
 // fails here.
-it("Claude's manifest, connector and icon are in sync with the shared source", () => {
+it("Claude's manifest and connector are in sync with the shared source", () => {
   for (const [path, value] of Object.entries(claudeFiles())) {
     expect(json("plugin/" + path), `plugin/${path}: run npm run plugin:sync`).toEqual(value)
   }
-  const bytes = (path: string) => readFileSync(root + "plugin/" + path)
-  expect(bytes(ICON.claude).equals(bytes(ICON.source)), "run npm run plugin:sync").toBe(true)
   const claude = z
     .object({ privacyPolicyUrl: z.string().url(), version: z.string() })
     .parse(json("plugin/.claude-plugin/plugin.json"))
@@ -135,15 +133,20 @@ it("the folder Claude reads holds no other host's connector file", () => {
   expect(existsSync(root + "plugin-chatgpt/mcp.json")).toBe(true)
 })
 
-// Claude's directory refuses a plugin whose text names a bundled image as code could: in
-// backticks or a code block. An image is shown with Markdown image syntax or not named.
-it("no text in the plugin names a bundled image in code", () => {
-  const texts = ["README.md", ...skills.map((skill) => `skills/${skill}/SKILL.md`)]
-  for (const path of texts) {
-    const code = readFileSync(`${root}plugin/${path}`, "utf8").match(/`[^`]*`/g) ?? []
-    expect(
-      code.filter((span) => /\.(png|jpe?g|gif|webp|svg|woff2?|ttf|otf)\b/i.test(span)),
-      path,
-    ).toEqual([])
-  }
+// Claude's directory refuses a first version holding any image or font, because its
+// automated review can't check them. ChatGPT's logo lives in plugin-chatgpt/.
+it("the folder Claude reads holds only text", () => {
+  const files = readdirSync(root + "plugin", { recursive: true, encoding: "utf8" })
+  const binary = files.filter((path) =>
+    /\.(png|jpe?g|gif|webp|ico|svg|woff2?|ttf|otf)$/i.test(path),
+  )
+  expect(binary).toEqual([])
+  const logo = z
+    .object({
+      extensions: z.object({
+        "com.openai": z.object({ interface: z.object({ logo: z.string() }) }),
+      }),
+    })
+    .parse(json("plugin/plugin.json")).extensions["com.openai"].interface.logo
+  expect(existsSync(root + "plugin-chatgpt/" + logo)).toBe(true)
 })
