@@ -55,6 +55,11 @@ describe("host-owned notebook", () => {
     const second = await connect()
     try {
       const { tools } = await first.listTools()
+      // Claude's directory reads a tool's name from annotations.title
+      for (const tool of tools) expect(tool.annotations?.title, tool.name).toBe(tool.title)
+      expect(tools.find((tool) => tool.name === "create_notebook")?.annotations?.title).toBe(
+        "Create notebook",
+      )
       expect(tools.find((tool) => tool.name === "open_notebook")?.annotations?.readOnlyHint).toBe(
         true,
       )
