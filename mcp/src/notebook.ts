@@ -237,7 +237,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Create notebook",
       description:
-        "Creates a saved notebook in the signed-in account with one music cell, and shows it. The source is checked first: with errors, or over 10 lines, nothing is created and the reason comes back; otherwise the result says what the cell plays: the settings, the names, a grid of every hit and the chords.",
+        "Creates a saved notebook in the signed-in account with one music cell, and shows it. The source is checked first: with errors, or over 10 lines, nothing is created and the reason comes back; otherwise the result is a report of what the cell plays.",
       inputSchema: { title: z.string().trim().min(1).max(200), source },
       outputSchema: notebookChangeSchema.shape,
       annotations: add,
@@ -275,7 +275,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Add music cell",
       description:
-        "Appends a music cell to a saved notebook and shows it. The source is checked where it lands, after the cells above it: with errors, or over 10 lines, nothing is saved and the reason comes back; otherwise the result says what the cell plays: the settings, the names, a grid of every hit and the chords.",
+        "Appends a music cell to a saved notebook and shows it. The source is checked where it lands, after the cells above it: with errors, or over 10 lines, nothing is saved and the reason comes back; otherwise the result is a report of what the cell plays.",
       inputSchema: { notebookId, source },
       outputSchema: notebookChangeSchema.shape,
       annotations: add,
@@ -309,7 +309,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Update music cell",
       description:
-        "Replaces one music cell's source in a saved notebook and shows it. expectedRevision is the revision the cell was read at: a notebook that has changed since is not overwritten. The source is checked where it sits: with errors, or grown past 10 lines, nothing is saved and the reason comes back; otherwise the result says what the cell plays, and names any cell below that the change broke.",
+        "Replaces one music cell's source in a saved notebook and shows it. expectedRevision is the revision the cell was read at: a notebook that has changed since is not overwritten. The source is checked where it sits: with errors, or grown past 10 lines, nothing is saved and the reason comes back; otherwise the result is a report of what the cell plays, and of any cell below that the change broke.",
       inputSchema: {
         notebookId,
         cellId: z.string(),
