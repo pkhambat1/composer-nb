@@ -56,6 +56,8 @@ The form has seven steps: Source, Content, Listing, Test & launch, Data handling
 
 The Source step takes a server that is already a custom connector in the submitting account, and needs it **connected**: **Connect and authorize** signs in to Composer.nb, and the portal captures the tool list at that moment. The Content step then shows the tools and flags anything to fix. After a deploy that changes a tool or its description, reconnect so the captured list is the current one.
 
+The custom connector must be added with **Sign in now** and **Register automatically** (the dialog detects both). One added with "No sign-in" can't connect, because the server answers 401, and its sign-in choice can't be edited. The portal also refuses a second connector for the same URL. The old one has to be removed first, in Settings → Connectors, and then added again.
+
 | Requirement | Status |
 | --- | --- |
 | Public HTTPS URL: `https://composer-nb.vercel.app/mcp`, the same for everyone | Pass |
@@ -63,17 +65,18 @@ The Source step takes a server that is already a custom connector in the submitt
 | A 401 carries `WWW-Authenticate: Bearer resource_metadata=…` | Pass |
 | Redirects: `https://claude.ai/api/mcp/auth_callback`, and loopback for Claude Code | Pass: any HTTPS redirect and HTTP loopback register |
 | Every tool has a `title` and `readOnlyHint` or `destructiveHint` | Pass (14 tools) |
+| Every tool has `annotations.title`, the name the directory lists | Pass since PR 152: the server copies each tool's `title` into its annotations. The Content step still showed the 11 "Missing title annotation" suggestions after the deploy, even in a fresh form, so the portal is likely showing the list it read at the 2026-12-06 connect. Disconnecting and reconnecting in Settings → Connectors may refresh it (not tried). Suggestions don't block submitting |
 | Tool names ≤ 64 characters | Pass |
 | No catch-all tool, no financial transactions, no memory or chat-history access | Pass |
 | No audio, image or video generated "through AI models" | Pass: sound, sheet music and MIDI are rendered from the written notation, with no model involved. The additional notes say so |
 | Tool descriptions say what the tool does and hold no instructions about model behaviour or other tools | Pass: each is a description. How to use the tools together is in the server's instructions and the skills |
 | Privacy policy, support and documentation URLs | Pass (below) |
 | Icon | The server's favicon, which the portal recommends leaving as it is |
-| Connected, with the tool list captured | **You**: Connect and authorize |
+| Connected, with the tool list captured | Pass: connected on 2026-12-06 (11 tools, OAuth with Dynamic Client Registration) |
 | "I have run every tool via MCP Inspector or as a custom connector in Claude" (optional) | **You** |
 | Seven acknowledgements | **You** |
 
-Anthropic's docs ask for 3–5 screenshots of an MCP App's response. The form shows no place for them before the server is connected; look at the Content step once it is.
+Anthropic's docs ask for 3–5 screenshots of an MCP App's response. With the server connected, no step from Source to Compliance has a place for them. Review and submit opens only once the acknowledgements are ticked.
 
 **Listing**
 
@@ -109,10 +112,9 @@ Anthropic's docs ask for 3–5 screenshots of an MCP App's response. The form sh
 
 ## What's left for you, in order
 
-1. **Connector, Source step:** press **Connect and authorize** and sign in. Then read the Content step for anything flagged.
-2. **Connector, Compliance step:** tick the seven acknowledgements. On Test & launch, tick the self-tested box if you have run the tools.
-3. **Connector:** Review and submit → **Submit for review**.
-4. **Plugin, Compliance step:** tick the four acknowledgements.
-5. **Plugin:** Review and submit → **Submit for review**.
+1. **Connector, Compliance step:** tick the seven acknowledgements. On Test & launch, tick the self-tested box if you have run the tools.
+2. **Connector:** Review and submit → **Submit for review**.
+3. **Plugin, Compliance step:** tick the four acknowledgements.
+4. **Plugin:** Review and submit → **Submit for review**.
 
 Accepting Anthropic's directory terms is your decision. Review can take a few weeks. The directory checks the tracked branch about every six hours and scans each new commit to `plugin/`; a version reaches users when `version` in `plugin/plugin.json` is raised. Questions go to mcp-review@anthropic.com (connectors) and directory@anthropic.com (plugins).
