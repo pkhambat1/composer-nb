@@ -245,7 +245,7 @@ export async function main(argv: string[], deps: Deps = {}): Promise<number> {
   const pluginDir = join(tmp, "plugin")
   await cp(join(ROOT, "plugin"), pluginDir, {
     recursive: true,
-    filter: (src) => !["mcp.json", ".mcp.json"].includes(basename(src)),
+    filter: (src) => basename(src) !== ".mcp.json",
   })
   const server = await startServer(opts.noInstructions ? { instructions: "" } : {})
   const hiddenTools = await appOnlyTools()

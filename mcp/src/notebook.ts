@@ -196,7 +196,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Find your notebooks",
       description:
-        "List the signed-in user's saved notebooks and stable IDs. Use nextOffset to fetch more. Select by ID before reading or editing; never assume a shared current notebook.",
+        "Lists the signed-in user's saved notebooks with their stable IDs, a page at a time; nextOffset is where the next page starts. A notebook is addressed by its ID: there is no shared current notebook.",
       inputSchema: { offset: z.number().int().nonnegative().default(0) },
       outputSchema: notebookListSchema.shape,
       annotations: readOnly,
@@ -210,7 +210,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Open composer notebook",
       description:
-        "Show a saved notebook by ID to the user, with editing, notation and playback. Without an ID, show the notebook picker. It returns no source: read get_notebook for that. A save already shows the notebook, so don't call this after one.",
+        "Shows a saved notebook to the user by ID, with editing, notation and playback. Without an ID, shows the notebook picker. Returns no source. Creating a notebook, adding a cell and changing a cell each show the notebook already.",
       inputSchema: { notebookId },
       // A notebook when one opens, the list when the picker does
       outputSchema: {
@@ -237,7 +237,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Create notebook",
       description:
-        "Create a saved notebook in the signed-in account with one music cell, and show it. The source is checked first: with errors, or over 10 lines, nothing is created and the reason comes back; otherwise the result is what parse would say of it. Say the title you are creating before calling.",
+        "Creates a saved notebook in the signed-in account with one music cell, and shows it. The source is checked first: with errors, or over 10 lines, nothing is created and the reason comes back; otherwise the result says what the cell plays: the settings, the names, a grid of every hit and the chords.",
       inputSchema: { title: z.string().trim().min(1).max(200), source },
       outputSchema: notebookChangeSchema.shape,
       annotations: add,
@@ -261,7 +261,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Read composer notebook",
       description:
-        "Read a notebook's cells: their stable IDs and sources, and the revision. Read it to edit a cell, or to build on what the cells above set and name. Settings and definitions carry down through music cells.",
+        "Reads a notebook's cells: their stable IDs and sources, and the revision. Settings and definitions carry down through music cells, so a cell can use what the cells above it set and name.",
       inputSchema: { notebookId },
       outputSchema: { notebook: notebookSchema },
       annotations: readOnly,
@@ -275,7 +275,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Add music cell",
       description:
-        "Append a music cell to a saved notebook and show it. The source is checked where it lands, after the cells above it: with errors, or over 10 lines, nothing is saved and the reason comes back; otherwise the result is what parse would say of it (settings, names, a grid of every hit, the chords). No parse or get_notebook call is needed first. Say the notebook you are adding to before calling.",
+        "Appends a music cell to a saved notebook and shows it. The source is checked where it lands, after the cells above it: with errors, or over 10 lines, nothing is saved and the reason comes back; otherwise the result says what the cell plays: the settings, the names, a grid of every hit and the chords.",
       inputSchema: { notebookId, source },
       outputSchema: notebookChangeSchema.shape,
       annotations: add,
@@ -309,7 +309,7 @@ export function registerNotebookTools(server: McpServer, store: NotebookWorkspac
     {
       title: "Update music cell",
       description:
-        "Replace one music cell's source in a saved notebook and show it. Only when the user asks to change that cell; otherwise append. Pass the revision you read the cell at, from get_notebook or the notebook context. The source is checked where it sits: with errors, or grown past 10 lines, nothing is saved; otherwise the result is what parse would say of it, and names any cell below that the change broke. Say the notebook and cell before calling.",
+        "Replaces one music cell's source in a saved notebook and shows it. expectedRevision is the revision the cell was read at: a notebook that has changed since is not overwritten. The source is checked where it sits: with errors, or grown past 10 lines, nothing is saved and the reason comes back; otherwise the result says what the cell plays, and names any cell below that the change broke.",
       inputSchema: {
         notebookId,
         cellId: z.string(),

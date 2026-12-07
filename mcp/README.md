@@ -161,9 +161,9 @@ file without account linking.
 
 ### Share the plugin
 
-`plugin/plugin.json` and `plugin/mcp.json` provide a portable package for ChatGPT
-and other compatible hosts; `.claude-plugin` and `.mcp.json` remain for Claude
-compatibility. Skills explain how to select saved notebooks and preserve revision
+`plugin/plugin.json` and `plugin-chatgpt/mcp.json` provide a portable package for ChatGPT
+and other compatible hosts; `.claude-plugin` and `.mcp.json` in `plugin/` are what Claude
+reads. Skills explain how to select saved notebooks and preserve revision
 and cell IDs. See `plugin/README.md` for installation and release instructions.
 
 Deploy and test the hosted OAuth flow with two accounts before inviting users.
