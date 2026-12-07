@@ -3,7 +3,7 @@
 import { createRequire } from "node:module"
 import { registerAppTool } from "@modelcontextprotocol/ext-apps/server"
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
-import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js"
+import type { CallToolResult, ToolAnnotations } from "@modelcontextprotocol/sdk/types.js"
 import { z } from "zod"
 import { GROOVES, grooveText, plain, searchGrooves, slugOf, type Groove } from "composer-nb/grooves"
 import type { Output, Parsed } from "composer-nb/language"
@@ -64,6 +64,23 @@ function playLine(o: Output, i: number): string {
   )
 }
 
+/** Claude's directory names a tool by its annotations.title, where other hosts read title:
+    every tool registered on the server, by registerTool or registerAppTool, gets both. */
+function titleInAnnotations(server: McpServer): void {
+  type Config = { title?: string; annotations?: ToolAnnotations }
+  const register = server.registerTool.bind(server) as (
+    name: string,
+    config: Config,
+    cb: unknown,
+  ) => unknown
+  server.registerTool = ((name: string, config: Config, cb: unknown) =>
+    register(
+      name,
+      { ...config, annotations: { ...config.annotations, title: config.title } },
+      cb,
+    )) as McpServer["registerTool"]
+}
+
 export function createServer({
   site = SITE,
   assetOrigin,
@@ -84,6 +101,7 @@ export function createServer({
           : INSTRUCTIONS),
     },
   )
+  titleInAnnotations(server)
   // Where a groove can be read in full: its resource
   const grooveUri = (g: Groove) => `composer-nb://grooves/${slugOf(g.title)}`
   if (workspace) registerNotebookTools(server, workspace)
