@@ -67,6 +67,9 @@ The skills are measured, not just written: `mcp/evals` runs an assistant on real
 and grades the cell it saves, how many calls it took and how long. See
 [its README](../mcp/evals/README.md) before changing a skill or the card.
 
+`npm run plugin:zip` writes both packages to `dist/`, each named for its host and version:
+`composer-nb-chatgpt-<version>.zip` and `composer-nb-claude-<version>.zip`.
+
 Directory submissions are covered in
 [ChatGPT directory submission](../docs/chatgpt-app-submission.md) and
 [Claude directory submission](../docs/claude-directory-submission.md). Deployment

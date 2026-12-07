@@ -12,7 +12,7 @@ ChatGPT apps are now submitted as **plugins**: you upload a ZIP at platform.open
 npm run plugin:zip
 ```
 
-This writes `dist/composer-nb-plugin.zip`. It leaves out the Claude-only files (`.claude-plugin/`, `.mcp.json`), and has no hooks and no `.app.json`.
+This writes `dist/composer-nb-chatgpt-<version>.zip`, named for the version in `plugin/plugin.json`, and removes earlier builds. It leaves out the Claude-only files (`.claude-plugin/`, `.mcp.json`), and has no hooks and no `.app.json`. The same command writes `dist/composer-nb-claude-<version>.zip` beside it, which is not for ChatGPT.
 
 ## Requirements
 
@@ -100,7 +100,7 @@ Case 4 needs the reviewer account to already have a notebook with chords in it. 
 2. **Make the reviewer account.** Sign up at https://composer-nb.vercel.app with email and a password, not Google, using an inbox you control (for example a `+review` alias), and confirm the email. Connect it in ChatGPT and run test cases 1–3, so it has sample notebooks. Then run cases 4 and 5. Keep the login to yourself: it goes only into OpenAI's dashboard.
 3. **Record the demo video** (1–2 minutes): ChatGPT running a starter prompt, with the notebook opening and playing. Upload it as unlisted on YouTube or Loom.
 4. **Check mobile:** open a saved notebook from the ChatGPT phone app and press Play.
-5. **Upload the ZIP:** Platform → Plugins → "Upload new or existing plugin". Pick your verified developer identity, then upload `dist/composer-nb-plugin.zip`. If **Metadata & Skills → Issues** lists anything, send me the copied issues.
+5. **Upload the ZIP:** Platform → Plugins → "Upload new or existing plugin". Pick your verified developer identity, then upload `dist/composer-nb-chatgpt-<version>.zip`. If **Metadata & Skills → Issues** lists anything, send me the copied issues.
 6. **Connect the MCP:** MCPs → composer-nb → Connect. The dialog shows a **domain challenge token**. Send it to me and I'll deploy it at `https://composer-nb.vercel.app/.well-known/openai-apps-challenge`. Once it's live, finish Connect and sign in with the reviewer account, then wait for the tool scan.
 7. **Review information:** paste the video URL as the demo recording. Enter the reviewer account's credentials: login URL https://composer-nb.vercel.app, email and password, with the steps "Sign in with email and password. No MFA."
 8. **Submit for review** and complete the policy attestations. That part is yours: accepting OpenAI's terms is your decision. Feedback arrives by email.
