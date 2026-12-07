@@ -2,10 +2,12 @@
 // Claude reads its own two files, which this script writes from that source:
 //   plugin/.claude-plugin/plugin.json   the manifest
 //   plugin/.mcp.json                    the connector
+// It also writes the card (mcp/src/card.ts) into the slot each skill has for it.
 // Run `npm run plugin:sync` after editing the source. Never edit the Claude files by
 // hand: mcp/tests/plugin.test.ts fails when they differ from what this writes.
-import { readFileSync, writeFileSync } from "node:fs"
+import { readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
+import { CARD } from "../mcp/src/card.ts"
 
 const pluginDir = fileURLToPath(new URL("../plugin/", import.meta.url))
 
@@ -55,10 +57,31 @@ export const claudeFiles = (
   }
 }
 
+const CARD_BLOCK = /(<!-- card:[^\n]*-->\n)[\s\S]*?(<!-- \/card -->)/
+
+/** Every skill as { path inside plugin/: text }, with the card written into its slot, so
+    each skill is enough on its own to write and save a cell. */
+export const skillFiles = (): Record<string, string> =>
+  Object.fromEntries(
+    readdirSync(pluginDir + "skills").map((skill) => {
+      const path = `skills/${skill}/SKILL.md`
+      const text = readFileSync(pluginDir + path, "utf8")
+      if (!CARD_BLOCK.test(text)) throw new Error(`${path} has no card slot`)
+      return [
+        path,
+        text.replace(CARD_BLOCK, (_, open: string, close: string) => open + CARD + "\n" + close),
+      ]
+    }),
+  )
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { format } = await import("prettier")
   for (const [path, value] of Object.entries(claudeFiles())) {
     writeFileSync(pluginDir + path, await format(JSON.stringify(value), { parser: "json" }))
+    console.log("plugin/" + path)
+  }
+  for (const [path, text] of Object.entries(skillFiles())) {
+    writeFileSync(pluginDir + path, text)
     console.log("plugin/" + path)
   }
 }

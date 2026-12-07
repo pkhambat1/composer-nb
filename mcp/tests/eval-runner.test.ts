@@ -148,7 +148,7 @@ describe("the runner", () => {
   })
   const mk = (id: string): Case => ({
     id,
-    group: "drums",
+    group: "groove",
     state: "empty",
     harmony: null,
     writes: "new",
@@ -202,7 +202,7 @@ describe("the runner", () => {
     const out = join(dir, "baseline")
     const rows = await lines(join(out, "results.jsonl"))
     expect(new Set(rows.map((r) => `${r.prompt_id}/${r.rep}`)).size).toBe(4)
-    expect(rows[0].tags).toEqual(["drums", "empty"])
+    expect(rows[0].tags).toEqual(["groove", "empty"])
     expect(rows[0].cost_usd).toBe(0.01)
     expect(rows[0].calls[0].name).toBe("create_notebook")
     expect(rows[0].meta.notebooks_before).toEqual([])

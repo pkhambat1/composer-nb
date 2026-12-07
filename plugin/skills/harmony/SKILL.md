@@ -5,65 +5,101 @@ description: Write a chord progression, a piano or keys part, a bass line under 
 
 # Harmony
 
-Build the part from an idea and the language's functions. A chart typed chord by chord, from memory or not, is the shortcut this skill exists to stop, unless the user named the exact chords. Naming a fully enumerated chart does not make it derived: the sounding parts must use the seed's interval transformations or reuse it under different keys or modes.
+Derive the part from a seed. A chart typed chord by chord is what this skill exists to stop, unless the user named the exact chords. Pick the idea, the key and the mode yourself, then save one cell as the language section below shows.
 
-1. Choose an idea for the request and notebook context, including a key and mode when omitted; do not apply one fixed key or progression to every request. Say the idea in a line and proceed to writing: a cycle of fifths that falls home; a two-bar pattern answered a third higher; the same chart in three keys; a progression borrowed from the parallel minor. Routine creative choices need no clarification or approval.
-2. For a familiar interval move or chart reuse, work from the language guide and examples below. Use `library` with the idea's words (`fifth`, `dorian`, `ii–V–I`) when you need a starting example, and `reference` (topics `chords`, `intervals`) for unfamiliar syntax.
-3. Write a seed and derive the rest. Before saving, check the cell against these rules; a cell that breaks one is not done:
-   - **Type few chords.** Name a seed of one or two chords by degree (`chords one = 1m7`, `chords pair = 1m7 fourth(1m7)`), and write every other chord as a function of a name: `fourth(one)`, `fifth(pair, -1)`, `second(pair, -2)`. Count the chord roots you typed: at most half of the chords that sound. A cadence chord the mode doesn't have (`5dom7` in minor) is the one root worth typing.
-   - **Use an interval function** (`second` to `fifteenth`, with a count to repeat or a minus to go down), or play one named chart under two keys or modes (`with key F { … }`, `with mode minor { … }`). A name played twice in one key derives nothing.
-   - **Degrees, never letters.** `1m7`, not `Am7`, so `set key` and `set mode` move every chord.
-   - **Chords are chords.** Write them on a `chords` line. Never stack `notes` layers to sound a chord; a bass line or a tune over the chords is fine.
-   - **Let the mode choose the qualities.** A plain degree is the chord the scale has there; write a quality only to depart from it (`5dom7` in minor, `4m` borrowed in major), or a suffix the style wants (`maj7`, `m7`, `dom7`, `sus4`, `add9`, `M6/9`).
-     Interval functions move every tone through the scale; they do not guarantee the same chord quality or a fixed semitone shift. When the user requires dominant sevenths or particular roots, check the returned chord tones and roots. Use explicit qualities or reuse a named chart under different keys to preserve the required quality. Required roots, qualities, length and instrument order take precedence over minimizing typed roots.
-   - **Count bars, not chord symbols.** `chords seed = 1m7|fourth(1m7)` is two bars; `seed|third(seed)|seed` is six. With a space instead of `|`, two chords share one bar. Twelve-bar blues needs twelve bars, not twelve chord slots in three bars.
-   - **No stock loops**: not 1 5 6 4, 1 6 4 5 or 6 4 1 5, unless asked for.
-   - **A bass, if any, follows the same seed**: the roots as a named line sequenced the same way, or a slash bass (`1/3`), in `with octave 2`.
-     Notes divide each bar evenly: `3 6` or `4 b7` gives two half-bar notes. Use `|` between bars; explicit `every` selects fixed steps instead. Spell keys and accidentals with `b` and `#`, as in `Bb`.
-   - **Shape the voicing** with `voice(chord, { fifth: 1 })`: move the fifth up an octave while keeping the chord's harmony and slash bass. Use multiple object properties for several tones; this moves them instead of doubling them.
-4. Save it as the `write-cells` skill says. Check the reported bar count, roots, qualities and instrument order against the request, and correct that same cell if any differ. The task is not complete with an unsaved code block. `print(fifth(pair, -1))` as a cell's last line shows what a function gives before you build on it.
-5. Say what the user will hear in a line or two, in the terms of step 1.
-
-Each part gets its own register (`with octave 4` for the chords, `with octave 2` for the bass), and a piano playing chords and a tune together is a block of layers.
+- **Seed, then functions.** Name one or two chords by degree. Every other chord is an interval function of that name (`fourth(seed)`, `second(seed, -1)`), or the same named chart under another key or mode. Type at most half the chords that sound.
+- **Degrees, not letters**, so `set key` and `set mode` move everything. A plain degree takes the scale's own quality. Write a quality only to leave the scale (`5dom7` in minor, `4m` in major) or for the style (`maj7`, `m7`, `sus4`, `add9`).
+- **Functions move through the scale, so qualities change.** When the user requires a quality (all dominant sevenths) or exact roots, write those and derive the rest. What was asked for beats typing less.
+- **Count bars.** `1 4` is one bar of two chords, `1|4` is two bars. A two-bar seed in `seed|third(seed)|seed` makes six bars.
+- **No stock loops**: not 1 5 6 4, 1 6 4 5 or 6 4 1 5, unless asked.
+- **A bass follows the same seed**: its roots as `notes`, moved by the same functions, in `with octave 2`. Chords go on a `chords` line, never stacked notes.
+- **One instrument after another** is parts in order: `play(({ piano: chords call } { organ: chords fifth(call) }))`.
+- **Check before saving**: at least one interval function or one chart played in two keys, and no more typed chords than half of those that sound. A cell that fails this is not done, however good the chords are: rewrite it from a seed.
+- Reply with one sentence: the idea, and the chords as the save's report names them.
 
 ## Examples
 
-"Make me something moody." One possible choice: four bars of piano and bass in A minor at 84 BPM, with descending fifths. A two-chord seed, a fifth apart, sequenced down a step twice, then the dominant to turn it round. The bass does the same with the roots.
+"Something moody." Falling fifths in A minor: a two-chord seed stepped down twice, then the dominant.
 
 ```composer-nb
 set tempo 84
 set key A
 set mode minor
-
 chords pair = 1m7 fourth(1m7)
-chords cycle = pair|second(pair, -1)|second(pair, -2)|5dom7 -
 notes roots = 1 4
-notes line = roots|second(roots, -1)|second(roots, -2)|-4 -
-
 play({
-  with octave 4 { piano: chords cycle, },
-  with octave 2 { bass: notes line, },
+  with octave 4 { piano: chords pair|second(pair, -1)|second(pair, -2)|5dom7 - },
+  with octave 2 { bass: notes roots|second(roots, -1)|second(roots, -2)|-4 - },
 })
 ```
 
-The save reports Am7 Dm7, G7 Cmaj7, Fmaj7 Bm7b5, E7: seven chords from one seed, and `set key` or `set mode` moves all of them.
+"Jazzy chords in Bb, not just ii V I." A iii vi pair, stepped down, then down again, into the tonic.
 
-"A melody over chords, something modal." The idea: a four-note motif climbing by step through D dorian, each bar harmonised by the chord on the degree it starts from, the last bar falling back under the tonic.
+```composer-nb
+set tempo 132
+set key Bb
+chords turn = 3m7 6m7
+play(piano: chords turn|second(turn, -1)|third(turn, -1)|1maj9 -)
+```
+
+"12 bar blues in A, all dominant sevenths." The quality is required, so it is typed once and moved.
+
+```composer-nb
+set key A
+chords one = 1dom7
+play(piano: chords one|%|%|%|fourth(one)|%|one|%|5dom7|fourth(one)|one|5dom7)
+```
+
+"A ii V I in C, then F, then Bb." One chart, three keys.
+
+```composer-nb
+chords chart = 2m7 5dom7|1maj7 -
+play((
+  with key C { piano: chords chart }
+  with key F { piano: chords chart }
+  with key Bb { piano: chords chart }
+))
+```
+
+"A melody over chords, something modal." A motif climbing by step, each bar on the chord it starts from.
 
 ```composer-nb
 set tempo 96
 set key D
 set mode dorian
-
 notes motif = 1 3 5 3
-notes tune = motif|second(motif)|third(motif)|second(motif, -1)
 chords home = 1m7
-chords under = home|second(home)|third(home)|second(home, -1)
-notes pedal = 1 5
-
 play({
-  with octave 4 { piano: notes tune, },
-  organ: chords under,
-  with octave 2 { bass: notes pedal|second(pedal)|third(pedal)|second(pedal, -1), },
+  with octave 4 { piano: notes motif|second(motif)|third(motif)|second(motif, -1) },
+  organ: chords home|second(home)|third(home)|second(home, -1),
 })
 ```
+
+## The language
+
+<!-- card: written by npm run plugin:sync from mcp/src/card.ts -->
+A request for music, or to explain or show a music idea, is answered with a cell saved in ONE call: create_notebook, or add_music_cell when a notebook is open. The save checks the cell and returns its errors or what plays, so call nothing before it: no parse, reference, library or get_notebook. Write the first good idea straight away, without counting steps or weighing alternatives: the save checks it. If the save is refused, fix the lines it names and save again. Once it saves, stop. Only if its report contradicts the request, correct that cell with update_music_cell (the ID and revision it returned), never a second notebook.
+
+TIGHT. Write only what was asked: a beat is drums alone and a progression is one instrument, unless more is named. One request is one cell of at most 10 lines, however much is asked. No comments, no blank lines, small braces on one line, and no setting at its default (120 BPM, C major, 4 over 4). Then reply in one or two sentences, 40 words at most: what plays and what to listen for. No lists, no code, nothing bar by bar or about the save, earlier attempts or not having heard it.
+
+```composer-nb
+set tempo 96
+set key D
+set mode dorian
+pattern beat = { hat: 8*x-, snare: 2*(---- x---), kick: x--- --x- x--- ---- }
+notes riff = 1 3 5 3|4 - 2 -
+chords seed = 1 fourth(1)|5dom7 -
+block verse = { beat, piano: chords seed, with octave 2 { bass: notes riff } }
+block lift = { beat, organ: chords fourth(seed) }
+play((2 bars beat verse lift with mode minor { verse } 1 bars { crash: x }))
+```
+
+SETTINGS go first, one a line: set key Bb, set mode minor (also dorian, phrygian, lydian, mixolydian, locrian, harmonicMinor, melodicMinor), set time 7 over 8, set swing on, set octave 2.
+NAMES take a type in front (pattern, block, notes, chords, steps), are camelCase words of two or more letters (verse, partA), and are defined once, above their use.
+KIT LINES: kick, snare, snare.ghost, snare.rim, snare.cross, hat, hat.open, hat.pedal, ride, ride.bell, crash, tom.high, tom.low, tom.floor. One character is a 16th: x hit, ^ accent, - nothing; spaces are free. A bar of 4 over 4 is 16 characters, 3 over 4 is 12, 7 over 8 is 14, 12 over 8 is 24. n*w and n*(words) repeat. In a pattern every line loops at its own length; in a block it plays once.
+INSTRUMENT LINES: piano, piano.electric, organ, bass, guitar, guitar.electric, each followed by notes or chords. A bar divides evenly among its words; | starts the next bar; - holds; _ rests. In chords only, % alone in a bar repeats the bar before.
+PITCH is by degree of the key and mode. Notes: 1 to 7, 8 the octave above, -1 the step below the tonic, b3 or #4 off the scale (minor's 3, 6 and 7 are already flat). Chords: 1 4 5 take the scale's own quality, and a suffix changes it (2m7, 5dom7, 1maj7, 4m, 1sus4, 1/3). Letters (Am, F#m7, E2) only for chords or notes the user names, or where the note names are the point: the circle of fifths is chords C G D A|E B F# Db|Ab Eb Bb F|C.
+INTERVALS: second(x) to seventh(x) and octave(x) move a note, a chord, a phrase or a name through the scale. fifth(x, 2) moves twice, second(x, -1) moves down.
+PROGRESSIONS are derived, never typed out chord by chord, jazz and blues included, unless the user names the chords. Name a seed of one or two chords, then write the rest as interval functions of that name (seed|second(seed, -1)|fourth(seed)), or play one named chart under several keys. The chords you type are at most half of those that sound. A 12-bar blues in major: one = 1dom7, then one|%|%|%|fourth(one)|%|one|%|5dom7|fourth(one)|one|5dom7.
+PLAY: play(beat) for 4 bars loops a pattern; play({ ... }) sounds its entries together, with commas between. play(( )) plays parts in order, with spaces between and no commas. A part is a pattern or block name, a { } block or a with block; an instrument line goes inside braces: { piano: chords seed }. In (( )) a length goes in front of a pattern or { } part and is plural: 1 bars beat. A named block plays once at its own length: never 4 bars verse. with key F, mode minor { ... } gives settings to its block alone.
+<!-- /card -->

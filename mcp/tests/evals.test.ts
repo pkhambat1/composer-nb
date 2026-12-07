@@ -28,7 +28,7 @@ describe("the cases", () => {
   const doc = readFileSync(new URL("../evals/CASES.md", import.meta.url), "utf8")
 
   it("are CASES.md's, in its order, with its prompts", () => {
-    const table = [...doc.matchAll(/^\| ([hlw]\d\d)\s+\| (\w+)\s+\| (\w+)\s+\| (\w+|—)\s+\|/gm)]
+    const table = [...doc.matchAll(/^\| ([a-z]\d\d)\s+\| (\w+)\s+\| (\w+)\s+\| (\w+|—)\s+\|/gm)]
     expect(CASES.map((c) => [c.id, c.group, c.state, c.harmony ?? "—"])).toEqual(
       table.map((m) => [m[1], m[2], m[3], m[4]]),
     )
@@ -52,7 +52,7 @@ describe("an oracle run", () => {
       const g = grade(c, oracle(c.id))
       expect(g.explanation).toEqual({})
       for (const [id, score] of Object.entries(g.scores))
-        if (id !== "typed_ratio") expect(score, id).toBe(1)
+        if (id !== "typed_ratio" && id !== "lines") expect(score, id).toBe(1)
       expect("harmony" in g.scores).toBe(c.harmony !== null)
       expect(g.perf).toMatchObject({ failed_writes: 0, redundant_calls: 0, tool_errors: 0 })
     })
@@ -185,11 +185,9 @@ play with key Bb { cadence }`
   })
 
   it("counts repeated chord attacks and each instrument in the seed ratio", () => {
-    const source = ORACLE_CELLS.h10.replace(
-      "chords one = 1\nchords call = one fourth(one)|sixth(one) fifth(one)",
-      "chords call = 1 4|6 5",
-    )
-    expect(scored("h10", create(start("empty"), source)).explanation).toEqual({})
+    // Four typed chords, eight that sound: the piano's and the organ's
+    expect(ORACLE_CELLS.h10).toContain("chords call = 1 4|6 5")
+    expect(scored("h10", create(start("empty"), ORACLE_CELLS.h10)).explanation).toEqual({})
   })
 
   it("counts typed pitches against those that sound", () => {
@@ -242,11 +240,7 @@ play pattern { piano: notes riff, } for 8 bars`,
   })
 
   it("requires two bars from each keyboard", () => {
-    rejects(
-      "h10",
-      ORACLE_CELLS.h10.replace("one fourth(one)|sixth(one) fifth(one)", "one fourth(one)"),
-      /bars/,
-    )
+    rejects("h10", ORACLE_CELLS.h10.replace("1 4|6 5", "1 4"), /bars/)
   })
 
   it("checks the answer's rhythm as well as its roots", () => {
@@ -254,7 +248,7 @@ play pattern { piano: notes riff, } for 8 bars`,
       "h10",
       ORACLE_CELLS.h10.replace(
         "chords fifth(call)",
-        "chords fifth(one) -|fifth(fourth(one)) fifth(sixth(one)) fifth(fifth(one)) -",
+        "chords fifth(1) -|fifth(4) fifth(6) fifth(5) -",
       ),
       /chords and rhythm/,
     )

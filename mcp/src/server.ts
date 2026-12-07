@@ -10,6 +10,7 @@ import type { Output, Parsed } from "composer-nb/language"
 import { SITE } from "composer-nb/links"
 import { CELL_UI, registerCellApp } from "./app.ts"
 import { describe, parse, playersOf } from "./cell.ts"
+import { CARD } from "./card.ts"
 import { INSTRUCTIONS, NOTEBOOK_INSTRUCTIONS } from "./instructions.ts"
 import { REFERENCE } from "./reference.ts"
 import { midiOf, pngOf, sheetOf } from "./render.ts"
@@ -27,6 +28,9 @@ export type Options = {
   assetOrigin?: string
   notebook?: NotebookRepository
   workspace?: NotebookWorkspace
+  /** Replaces the instructions the server sends. The eval passes "" to play a host that
+      drops them, where the skills have to be enough on their own. */
+  instructions?: string
 }
 
 const text = (t: string) => ({ type: "text" as const, text: t })
@@ -65,12 +69,19 @@ export function createServer({
   assetOrigin,
   notebook,
   workspace,
+  instructions,
 }: Options = {}): McpServer {
   const securitySchemes = workspace?.cloud ? [{ type: "oauth2", scopes: [] }] : [{ type: "noauth" }]
   const server = new McpServer(
     { name: "composer-nb", version: VERSION },
     {
-      instructions: workspace?.cloud ? `${NOTEBOOK_INSTRUCTIONS}\n\n${INSTRUCTIONS}` : INSTRUCTIONS,
+      // The card comes first: a host may cut instructions short, and it alone is enough
+      // to save a first cell
+      instructions:
+        instructions ??
+        (workspace?.cloud
+          ? `${CARD}\n\n${NOTEBOOK_INSTRUCTIONS}\n\n${INSTRUCTIONS}`
+          : INSTRUCTIONS),
     },
   )
   // Where a groove can be read in full: its resource

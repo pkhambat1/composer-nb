@@ -15,7 +15,7 @@ Both submissions go through **claude.ai/directory/manage** → **Submit new**. T
 
 Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on GitHub, so what is on `main` is what gets reviewed.
 
-The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json` from them. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
+The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json` from them. It also copies the short language guide (`mcp/src/card.ts`) into every skill. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
 
 ## Plugin bundle
 
