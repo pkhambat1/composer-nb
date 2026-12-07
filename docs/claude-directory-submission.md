@@ -13,7 +13,7 @@ Both submissions go through **claude.ai/directory/manage** → **Submit new**. T
 1. **MCP connector**: the hosted server, by URL. A plugin does not list its connector, so this is always submitted on its own.
 2. **Plugin bundle**: the skills plus the reference to the connector, read from this GitHub repo.
 
-Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on GitHub, so what is on `main` is what gets reviewed.
+Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on GitHub, so what is on `main` is what gets reviewed. `npm run plugin:zip` also writes `dist/composer-nb-claude-<version>.zip`, a copy of the files Claude reads, but the directory doesn't take it.
 
 The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json` from them. It also copies the short language guide (`mcp/src/card.ts`) into every skill. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
 
