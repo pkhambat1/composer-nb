@@ -8,12 +8,14 @@ Checked against the portal itself, **claude.ai/directory/manage**, and Anthropic
 - [Connector review criteria](https://claude.com/docs/connectors/building/review-criteria)
 - [Connector authentication](https://claude.com/docs/connectors/building/authentication)
 
+**Both were submitted on 2026-12-06.** The connector is "In review" and the plugin is "Scanning", both listed under Submissions on claude.ai/directory/manage.
+
 There are two submissions, both under **Submit new**, from the same account:
 
 1. **MCP connector**: the hosted server, by URL. A plugin does not list its connector, so this is always submitted on its own. The plugin form shows the server as "unregistered" until it is.
 2. **Plugin bundle**: the skills plus the reference to the connector, read from this GitHub repo.
 
-Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on `main`, so what is merged is what gets validated and reviewed. A form's draft is kept only in its browser tab until that tab closes.
+Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on `main`, so what is merged is what gets validated and reviewed. A form's draft is kept only in its browser tab until that tab closes. **Save and exit** on the plugin form keeps a draft under Submissions, but only its source: the Data handling answers have to be entered again.
 
 The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin-chatgpt/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json`, `plugin/.claude-plugin/icon.png` and `plugin/.mcp.json` from them. It also copies the short language guide (`mcp/src/card.ts`) into every skill. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
 
@@ -36,8 +38,8 @@ The form has six steps: Source, Content, Listing, Data handling, Compliance, Rev
 | Size: ≤ 512 files in the plugin folder, non-image files < 256 KiB, no symlinks or `.DS_Store` | Pass |
 | `claude plugin validate ./plugin` | Pass, nothing to report |
 | Data handling answers (below) | Entered; check them on the review step |
-| Portal validation of `main` | Passed on 2026-12-06 (`ad08ce6`), with four warnings for the listing links above |
-| Four acknowledgements | **You**. The contact email is prefilled from the account |
+| Portal validation of `main` | Passed on 2026-12-06 (`71e5ff5`), with four warnings for the listing links above |
+| Four acknowledgements | Ticked with the owner's approval, 2026-12-06. The contact email is prefilled from the account |
 
 The listing (name, description, author, keywords, README, links) is read from the manifest and the README. There is nothing to type on that step. **Auto-publish passing versions** on the Source step is on by default: once the first version is published, a later version that passes its checks goes live without a click. Once validation has passed, **Save and exit** keeps the draft under Submissions.
 
@@ -65,7 +67,7 @@ The custom connector must be added with **Sign in now** and **Register automatic
 | A 401 carries `WWW-Authenticate: Bearer resource_metadata=…` | Pass |
 | Redirects: `https://claude.ai/api/mcp/auth_callback`, and loopback for Claude Code | Pass: any HTTPS redirect and HTTP loopback register |
 | Every tool has a `title` and `readOnlyHint` or `destructiveHint` | Pass (14 tools) |
-| Every tool has `annotations.title`, the name the directory lists | Pass since PR 152: the server copies each tool's `title` into its annotations. The Content step still showed the 11 "Missing title annotation" suggestions after the deploy, even in a fresh form, so the portal is likely showing the list it read at the 2026-12-06 connect. Disconnecting and reconnecting in Settings → Connectors may refresh it (not tried). Suggestions don't block submitting |
+| Every tool has `annotations.title`, the name the directory lists | Pass since PR 152: the server copies each tool's `title` into its annotations. The Content step still showed 11 "Missing title annotation" suggestions, because claude.ai keeps the tool list it read at connect (01:44 UTC), five minutes before PR 152 went live (01:49): its connector data (`mcp/v2/bootstrap`) had `annotations.title: null` for every tool. Disconnecting and reconnecting in Settings → Connectors makes it read the list again. The Review step said "14 tools captured from your live connection" at submit; whether that capture has the titles was not checked. Suggestions don't block submitting |
 | Tool names ≤ 64 characters | Pass |
 | No catch-all tool, no financial transactions, no memory or chat-history access | Pass |
 | No audio, image or video generated "through AI models" | Pass: sound, sheet music and MIDI are rendered from the written notation, with no model involved. The additional notes say so |
@@ -73,8 +75,8 @@ The custom connector must be added with **Sign in now** and **Register automatic
 | Privacy policy, support and documentation URLs | Pass (below) |
 | Icon | The server's favicon, which the portal recommends leaving as it is |
 | Connected, with the tool list captured | Pass: connected on 2026-12-06 (11 tools, OAuth with Dynamic Client Registration) |
-| "I have run every tool via MCP Inspector or as a custom connector in Claude" (optional) | **You** |
-| Seven acknowledgements | **You** |
+| "I have run every tool via MCP Inspector or as a custom connector in Claude" (optional) | Left unticked |
+| Seven acknowledgements | Ticked with the owner's approval, 2026-12-06 |
 
 Anthropic's docs ask for 3–5 screenshots of an MCP App's response. With the server connected, no step from Source to Compliance has a place for them. Review and submit opens only once the acknowledgements are ticked.
 
@@ -110,11 +112,10 @@ Anthropic's docs ask for 3–5 screenshots of an MCP App's response. With the se
 
 **The seven acknowledgements:** the developer guidelines were read; the server calls our own APIs; it moves no money or other financial assets; it uses no AI model to generate images, video or audio; tool descriptions hold no instructions about model behaviour, other tools or outside instruction sources, and no hidden text; it collects no conversation data beyond what it needs; the public documentation is live by the publish date.
 
-## What's left for you, in order
+## After submitting
 
-1. **Connector, Compliance step:** tick the seven acknowledgements. On Test & launch, tick the self-tested box if you have run the tools.
-2. **Connector:** Review and submit → **Submit for review**.
-3. **Plugin, Compliance step:** tick the four acknowledgements.
-4. **Plugin:** Review and submit → **Submit for review**.
+- **Connector:** "In review: a reviewer is checking your listing."
+- **Plugin:** "Scanning: waiting for the security scan to start." The scan reads the newest commit on `main` when it runs, so what is merged before then is what gets scanned. An Anthropic reviewer may then have to approve it before it can be published.
+- **Auto-publish passing versions** was left on, the default. Once the first version is published, a later version that passes its checks goes live without a click. It can be turned off on the plugin's page.
 
-Accepting Anthropic's directory terms is your decision. Review can take a few weeks. The directory checks the tracked branch about every six hours and scans each new commit to `plugin/`; a version reaches users when `version` in `plugin/plugin.json` is raised. Questions go to mcp-review@anthropic.com (connectors) and directory@anthropic.com (plugins).
+Review can take a few weeks. The directory checks the tracked branch about every six hours and scans each new commit to `plugin/`; a version reaches users when `version` in `plugin/plugin.json` is raised. Questions go to mcp-review@anthropic.com (connectors) and directory@anthropic.com (plugins).
