@@ -1,15 +1,25 @@
-// The plugin has one source for every host: plugin/plugin.json and plugin/mcp.json.
-// Claude reads its own two files, which this script writes from that source:
+// The plugin has one source for every host: plugin/plugin.json and plugin-chatgpt/mcp.json.
+// The second is outside plugin/ because Claude's directory refuses a plugin folder that
+// holds another host's connector file with OAuth settings in it.
+// Claude reads its own files, which this script writes from that source:
 //   plugin/.claude-plugin/plugin.json   the manifest
+//   plugin/.claude-plugin/icon.png      the icon, where Claude's directory looks for it
 //   plugin/.mcp.json                    the connector
 // It also writes the card (mcp/src/card.ts) into the slot each skill has for it.
 // Run `npm run plugin:sync` after editing the source. Never edit the Claude files by
 // hand: mcp/tests/plugin.test.ts fails when they differ from what this writes.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { copyFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { CARD } from "../mcp/src/card.ts"
 
 const pluginDir = fileURLToPath(new URL("../plugin/", import.meta.url))
+const chatgptDir = fileURLToPath(new URL("../plugin-chatgpt/", import.meta.url))
+
+/** Where the assistants' documentation is published. Only Claude's listing has a field for it. */
+const DOCUMENTATION = "https://pkhambat.mintlify.site/assistants"
+
+/** The icon every host shows, and the copy Claude's directory reads, as paths inside plugin/. */
+export const ICON = { source: "assets/icon.png", claude: ".claude-plugin/icon.png" }
 
 type Manifest = {
   name: string
@@ -20,16 +30,25 @@ type Manifest = {
   repository: string
   license: string
   keywords: string[]
-  extensions: { "com.openai": { interface: { displayName: string; privacyPolicyURL: string } } }
+  extensions: {
+    "com.openai": {
+      interface: {
+        displayName: string
+        privacyPolicyURL: string
+        supportURL: string
+        termsOfServiceURL: string
+      }
+    }
+  }
 }
 type Connectors = { mcpServers: Record<string, { url: string }> }
 
-const read = <T>(name: string): T => JSON.parse(readFileSync(pluginDir + name, "utf8")) as T
+const read = <T>(path: string): T => JSON.parse(readFileSync(path, "utf8")) as T
 
 /** The Claude files as { path inside plugin/: JSON value }, derived from the shared source. */
 export const claudeFiles = (
-  manifest = read<Manifest>("plugin.json"),
-  mcp = read<Connectors>("mcp.json"),
+  manifest = read<Manifest>(pluginDir + "plugin.json"),
+  mcp = read<Connectors>(chatgptDir + "mcp.json"),
 ): Record<string, unknown> => {
   const listing = manifest.extensions["com.openai"].interface
   return {
@@ -43,7 +62,11 @@ export const claudeFiles = (
       repository: manifest.repository,
       license: manifest.license,
       keywords: manifest.keywords,
+      // The four links Claude's directory shows on the listing. Claude Code ignores them.
       privacyPolicyUrl: listing.privacyPolicyURL,
+      supportUrl: listing.supportURL,
+      documentationUrl: DOCUMENTATION,
+      termsOfServiceUrl: listing.termsOfServiceURL,
     },
     ".mcp.json": {
       mcpServers: Object.fromEntries(
@@ -80,6 +103,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     writeFileSync(pluginDir + path, await format(JSON.stringify(value), { parser: "json" }))
     console.log("plugin/" + path)
   }
+  copyFileSync(pluginDir + ICON.source, pluginDir + ICON.claude)
+  console.log("plugin/" + ICON.claude)
   for (const [path, text] of Object.entries(skillFiles())) {
     writeFileSync(pluginDir + path, text)
     console.log("plugin/" + path)

@@ -1,6 +1,6 @@
 # Claude directory submission
 
-Checked against Anthropic's docs as read on **2026-12-06**:
+Checked against the portal itself, **claude.ai/directory/manage**, and Anthropic's docs on **2026-12-06**:
 
 - [Submit your plugin](https://claude.com/docs/plugins/submit)
 - [Plugin pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist)
@@ -8,62 +8,79 @@ Checked against Anthropic's docs as read on **2026-12-06**:
 - [Connector review criteria](https://claude.com/docs/connectors/building/review-criteria)
 - [Connector authentication](https://claude.com/docs/connectors/building/authentication)
 
-Both submissions go through **claude.ai/directory/manage** → **Submit new**. There are two, from the same account:
+There are two submissions, both under **Submit new**, from the same account:
 
-1. **MCP connector**: the hosted server, by URL. A plugin does not list its connector, so this is always submitted on its own.
+1. **MCP connector**: the hosted server, by URL. A plugin does not list its connector, so this is always submitted on its own. The plugin form shows the server as "unregistered" until it is.
 2. **Plugin bundle**: the skills plus the reference to the connector, read from this GitHub repo.
 
-Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on GitHub, so what is on `main` is what gets reviewed. `npm run plugin:zip` also writes `dist/composer-nb-claude-<version>.zip`, a copy of the files Claude reads, but the directory doesn't take it.
+Free accounts can't submit; Pro, Max and Ultra can. Nothing is uploaded: the plugin is read from `plugin/` on `main`, so what is merged is what gets validated and reviewed. A form's draft is kept only in its browser tab until that tab closes.
 
-The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json` from them. It also copies the short language guide (`mcp/src/card.ts`) into every skill. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
+The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and `plugin-chatgpt/mcp.json` are the source, and `npm run plugin:sync` writes Claude's `plugin/.claude-plugin/plugin.json`, `plugin/.claude-plugin/icon.png` and `plugin/.mcp.json` from them. It also copies the short language guide (`mcp/src/card.ts`) into every skill. The listing text below is the same text the [ChatGPT submission](chatgpt-app-submission.md) uses.
 
 ## Plugin bundle
 
+The form has six steps: Source, Content, Listing, Data handling, Compliance, Review and submit. **Validate** on the Source step reads `main` and must report no blocking finding before the form can be submitted. After a fix is merged, press **Re-validate**.
+
 | Requirement | Status |
 | --- | --- |
-| Public GitHub repo: `pkhambat1/composer-nb` | Pass |
-| Manifest at `.claude-plugin/plugin.json`; **Plugin path** is `plugin` | Pass |
+| Repository `pkhambat1/composer-nb`, **Plugin path** `plugin`, default branch | Pass |
+| Manifest at `.claude-plugin/plugin.json` with `displayName`, `version`, `description`, `author.name` | Pass |
 | Name is lowercase letters, digits and hyphens, ≤ 64 characters, not reserved: `composer-nb` | Pass |
-| `displayName`, `version`, `description`, `author.name` set | Pass |
-| `privacyPolicyUrl` set, since the plugin connects to a remote server | Pass |
 | License: `LICENSE` at the repo root and `license` in the manifest | Pass |
 | `README.md` of at least 40 words, with the install line | Pass |
 | MCP URL is HTTPS; no `npx`/`uvx`, no secrets, no hooks | Pass |
-| Size: ≤ 512 files in the plugin folder, non-image files < 256 KiB, no symlinks or `.DS_Store` | Pass (11 files) |
+| No file in the folder that Claude Code could load as settings, a command or an agent | Pass. ChatGPT's `mcp.json` names OAuth settings, so the portal blocked it inside `plugin/`; it is in `plugin-chatgpt/` |
+| Icon at `.claude-plugin/icon.png` | Pass: a copy of `assets/icon.png`, written by `plugin:sync` |
+| Listing links, read from the manifest: `privacyPolicyUrl`, `supportUrl`, `documentationUrl`, `termsOfServiceUrl` | Pass. Claude Code ignores these fields, and the portal says so as a warning |
+| Size: ≤ 512 files in the plugin folder, non-image files < 256 KiB, no symlinks or `.DS_Store` | Pass |
 | `claude plugin validate ./plugin` | Pass, nothing to report |
-| Data handling answers (below) | **You**: enter them |
-| Four compliance acknowledgements | **You** |
+| Data handling answers (below) | Entered; check them on the review step |
+| Contact email and four acknowledgements | **You** |
+
+The listing (name, description, author, keywords, README, links) is read from the manifest and the README. There is nothing to type on that step.
+
+**Data handling answers**
+
+- Reads or stores personal data: **Reads and stores**. The account's name and email are stored by the service, and `get_profile` reads them.
+- A skill sends data to a service other than the declared connector: **No**.
+- How long the service keeps data received from Claude: **Longer**. Notebooks stay until the user deletes them.
+- Intended for users under 18: **No**.
+
+**The four acknowledgements:** agreement to the Software Directory Terms and the Directory Policy; that the privacy policy describes the data handled; that the plugin doesn't exfiltrate credentials or run code outside its declared MCP servers; that Anthropic may contact the account's email.
 
 ## MCP connector
 
+The form has seven steps: Source, Content, Listing, Test & launch, Data handling, Compliance, Review and submit.
+
+The Source step takes a server that is already a custom connector in the submitting account, and needs it **connected**: **Connect and authorize** signs in to Composer.nb, and the portal captures the tool list at that moment. The Content step then shows the tools and flags anything to fix. After a deploy that changes a tool or its description, reconnect so the captured list is the current one.
+
 | Requirement | Status |
 | --- | --- |
-| Public HTTPS URL: `https://composer-nb.vercel.app/mcp` (Universal URL) | Pass |
-| Auth type `oauth_dcr`: discovery, `registration_endpoint`, PKCE S256, public client (`none`) | Pass |
+| Public HTTPS URL: `https://composer-nb.vercel.app/mcp`, the same for everyone | Pass |
+| Sign-in always required, OAuth with Dynamic Client Registration | Pass: the portal detects both |
 | A 401 carries `WWW-Authenticate: Bearer resource_metadata=…` | Pass |
 | Redirects: `https://claude.ai/api/mcp/auth_callback`, and loopback for Claude Code | Pass: any HTTPS redirect and HTTP loopback register |
 | Every tool has a `title` and `readOnlyHint` or `destructiveHint` | Pass (14 tools) |
 | Tool names ≤ 64 characters | Pass |
 | No catch-all tool, no financial transactions, no memory or chat-history access | Pass |
-| No audio, image or video generated "through AI models" | Pass: sound, sheet music and MIDI are rendered from the written notation, with no model involved. Say so if asked |
-| Tool descriptions say what the tool does and don't tell Claude how to behave | **Check before submitting**, see below |
-| Privacy policy, support contact and documentation URLs | Pass (below) |
-| Icon | `plugin/assets/icon.png` (256×256). The docs give no size |
-| Screenshots, since the server draws the notebook as an MCP App: 3–5 PNGs, ≥ 1000 px wide, cropped to the app's response, each with its prompt | **To do** |
-| You have run every tool, as a custom connector in Claude or in MCP Inspector | **You** |
-| Seven compliance acknowledgements | **You** |
+| No audio, image or video generated "through AI models" | Pass: sound, sheet music and MIDI are rendered from the written notation, with no model involved. The additional notes say so |
+| Tool descriptions say what the tool does and hold no instructions about model behaviour or other tools | Pass: each is a description. How to use the tools together is in the server's instructions and the skills |
+| Privacy policy, support and documentation URLs | Pass (below) |
+| Icon | The server's favicon, which the portal recommends leaving as it is |
+| Connected, with the tool list captured | **You**: Connect and authorize |
+| "I have run every tool via MCP Inspector or as a custom connector in Claude" (optional) | **You** |
+| Seven acknowledgements | **You** |
 
-**Tool descriptions.** The criteria reject descriptions that call software the user didn't ask for, get in the way of other tools, pull instructions from outside, hide instructions, or direct behaviour unrelated to the tool. Ours carry some guidance for the tool's own use ("Say the notebook you are adding to before calling", "Select by ID before reading or editing"). None of it matches a listed reason, but the headline rule is "don't tell Claude how to behave", so a reviewer may ask for it to move. If they do, it moves into the skills and the server's instructions.
+Anthropic's docs ask for 3–5 screenshots of an MCP App's response. The form shows no place for them before the server is connected; look at the Content step once it is.
 
-## Listing values
+**Listing**
 
 - **Name:** Composer.nb
-- **URL slug:** `composer-nb`. It can't be changed once published.
+- **Slug:** `composer-nb`. Locked while in review and once approved.
 - **One-liner** (≤ 200): the `description` in `plugin/plugin.json`.
 - **Description** (≤ 2,000): the `longDescription` in `plugin/plugin.json`.
-- **Categories** (1–5): pick from the portal's list; the docs don't give it.
-- **Use cases:** compose, hear and edit music in saved notebooks; explain theory with playable examples; build practice routines; export sheet music and MIDI. Needs a free Composer.nb account. Reads and writes the user's own notebooks.
-- **Data handling:** the API is our own. No health data, no sponsored content. It stores the account's notebooks, sends data nowhere else, and keeps it until the user deletes it (see the privacy policy). Not aimed at under-18s.
+- **Categories** (up to 5): Creative, Education, Media & Entertainment.
+- **Author:** left blank, so it is the company name and website.
 
 | Field | URL |
 | --- | --- |
@@ -71,14 +88,29 @@ The plugin's files are shared with the ChatGPT package. `plugin/plugin.json` and
 | Documentation | https://pkhambat.mintlify.site/assistants |
 | Privacy policy | https://composer-nb.vercel.app/privacy |
 | Support | https://composer-nb.vercel.app/support |
-| Website | https://composer-nb.vercel.app |
+| Company website | https://composer-nb.vercel.app |
+
+**Test & launch**
+
+| Use case | Example prompt |
+| --- | --- |
+| Write music you can hear: a groove, chords, a melody or a theory example, saved as a notebook | Write a Dorian vamp and melody that highlight the major sixth. |
+| Add to or change a notebook you already saved | Open my latest notebook, then add a bass line under its chords. Keep the original cells. |
+| Get sheet music and MIDI for what was written | Write four bars of a 7/8 drum groove grouped 2+2+3, then give me its sheet music and MIDI. |
+
+- **Prerequisites:** a free Composer.nb account, by email and password or Google. No paid plan or other setup. Two permissions: read and write the account's own notebooks.
+- **Read/write:** Read and write.
+
+**Data handling:** we own the API; no personal health data; no sponsored or promoted content.
+
+**The seven acknowledgements:** the developer guidelines were read; the server calls our own APIs; it moves no money or other financial assets; it uses no AI model to generate images, video or audio; tool descriptions hold no instructions about model behaviour, other tools or outside instruction sources, and no hidden text; it collects no conversation data beyond what it needs; the public documentation is live by the publish date.
 
 ## What's left for you, in order
 
-1. **Try it in Claude first.** In claude.ai, add the marketplace `pkhambat1/composer-nb`, add the plugin, connect it and sign in. Run the five test prompts from the [ChatGPT submission](chatgpt-app-submission.md#review-test-cases); between them they call most of the tools.
-2. **Take the screenshots** while you're there: 3–5 of the notebook drawn in a Claude reply, with the prompt for each.
-3. **Submit the connector:** Submit new → MCP connector, with the values above. Don't put credentials in the portal.
-4. **Submit the plugin:** Submit new → Plugin bundle, repo `pkhambat1/composer-nb`, Plugin path `plugin`.
-5. **Acknowledgements and Submit for review.** Accepting Anthropic's directory terms is your decision.
+1. **Connector, Source step:** press **Connect and authorize** and sign in. Then read the Content step for anything flagged.
+2. **Connector, Compliance step:** tick the seven acknowledgements. On Test & launch, tick the self-tested box if you have run the tools.
+3. **Connector:** Review and submit → **Submit for review**.
+4. **Plugin, Compliance step:** enter the contact email and tick the four acknowledgements.
+5. **Plugin:** Review and submit → **Submit for review**.
 
-There is no fixed review time. Connectors are scanned and listed as Community by default. Every later commit to `plugin/` is validated and scanned again, and a version reaches users when `version` in `plugin/plugin.json` is raised. Questions go to mcp-review@anthropic.com (connectors) and directory@anthropic.com (plugins).
+Accepting Anthropic's directory terms is your decision. Review can take a few weeks. The directory checks the tracked branch about every six hours and scans each new commit to `plugin/`; a version reaches users when `version` in `plugin/plugin.json` is raised. Questions go to mcp-review@anthropic.com (connectors) and directory@anthropic.com (plugins).

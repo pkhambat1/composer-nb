@@ -6,7 +6,7 @@ Checked against OpenAI's docs as read on **2026-11-15** (the pages carry no date
 - [Submit plugins](https://developers.openai.com/plugins/deploy/submission)
 - [App submission guidelines](https://developers.openai.com/apps-sdk/app-submission-guidelines)
 
-ChatGPT apps are now submitted as **plugins**: you upload a ZIP at platform.openai.com → Plugins. The ZIP holds `plugin.json`, `mcp.json`, the skills and the logo. Build it with:
+ChatGPT apps are now submitted as **plugins**: you upload a ZIP at platform.openai.com → Plugins. The ZIP holds `plugin.json`, `mcp.json`, the skills and the logo. `mcp.json` is kept in `plugin-chatgpt/`, outside the folder Claude reads, and the build puts it at the ZIP's root. Build it with:
 
 ```bash
 npm run plugin:zip
@@ -74,7 +74,7 @@ URLs:
 | Terms of service | https://composer-nb.vercel.app/terms |
 | MCP server | https://composer-nb.vercel.app/mcp |
 
-**MCP connection settings:** OAuth, dynamic client registration, token endpoint auth `none`, scopes `notebooks:read notebooks:write`. These all come from `plugin/mcp.json`, and there is no client secret.
+**MCP connection settings:** OAuth, dynamic client registration, token endpoint auth `none`, scopes `notebooks:read notebooks:write`. These all come from `plugin-chatgpt/mcp.json`, and there is no client secret.
 
 ## Review test cases
 

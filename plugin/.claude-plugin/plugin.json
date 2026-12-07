@@ -1,7 +1,7 @@
 {
   "name": "composer-nb",
   "displayName": "Composer.nb",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Write, play and edit music in your own Composer.nb notebooks: grooves, chords, melodies, practice routines and theory you can hear.",
   "author": {
     "name": "Pezanne Khambatta",
@@ -11,5 +11,8 @@
   "repository": "https://github.com/pkhambat1/composer-nb",
   "license": "MIT",
   "keywords": ["music", "drums", "notation", "chords", "practice"],
-  "privacyPolicyUrl": "https://composer-nb.vercel.app/privacy"
+  "privacyPolicyUrl": "https://composer-nb.vercel.app/privacy",
+  "supportUrl": "https://composer-nb.vercel.app/support",
+  "documentationUrl": "https://pkhambat.mintlify.site/assistants",
+  "termsOfServiceUrl": "https://composer-nb.vercel.app/terms"
 }

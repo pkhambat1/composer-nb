@@ -6,7 +6,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { z } from "zod"
 import { parse } from "../src/cell.ts"
-import { claudeFiles, skillFiles } from "../../scripts/plugin-sync.ts"
+import { claudeFiles, ICON, skillFiles } from "../../scripts/plugin-sync.ts"
 import { MAX_LINE_CHARS, MAX_LINES } from "../evals/types.ts"
 import { CARD } from "../src/card.ts"
 
@@ -113,14 +113,24 @@ it("the portable plugin provides starter prompts within the directory limits", (
   expect(new Set(prompts).size).toBe(prompts.length)
 })
 
-// plugin.json and mcp.json are the one source for every host. Claude's files are written
-// from them by `npm run plugin:sync`; a hand edit or a forgotten sync fails here.
-it("Claude's manifest and connector are in sync with the shared source", () => {
+// plugin/plugin.json and plugin-chatgpt/mcp.json are the one source for every host. Claude's
+// files are written from them by `npm run plugin:sync`; a hand edit or a forgotten sync
+// fails here.
+it("Claude's manifest, connector and icon are in sync with the shared source", () => {
   for (const [path, value] of Object.entries(claudeFiles())) {
     expect(json("plugin/" + path), `plugin/${path}: run npm run plugin:sync`).toEqual(value)
   }
+  const bytes = (path: string) => readFileSync(root + "plugin/" + path)
+  expect(bytes(ICON.claude).equals(bytes(ICON.source)), "run npm run plugin:sync").toBe(true)
   const claude = z
     .object({ privacyPolicyUrl: z.string().url(), version: z.string() })
     .parse(json("plugin/.claude-plugin/plugin.json"))
   expect(claude.privacyPolicyUrl).toBe("https://composer-nb.vercel.app/privacy")
+})
+
+// Claude's directory refuses a plugin folder holding a connector list with OAuth settings
+// or extra fields, which is what ChatGPT's mcp.json is. It lives in plugin-chatgpt/.
+it("the folder Claude reads holds no other host's connector file", () => {
+  expect(existsSync(root + "plugin/mcp.json")).toBe(false)
+  expect(existsSync(root + "plugin-chatgpt/mcp.json")).toBe(true)
 })
